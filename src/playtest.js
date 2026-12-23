@@ -2,18 +2,19 @@
 import { config } from './config.js';
 import { themes } from './themes/index.js';
 import { createGame, aim, drop, update, inDanger, dangerLeft, pause, resume } from './game.js';
-import { itemPose } from './world.js';
+import { itemPose, itemAt } from './world.js';
+import { SKILLS, gaugeNeed, gaugeReady, openCard, openGauge, chooseSkill, pickSkillStage, targetSkill, cancelSkill } from './skills.js';
 import { fitView } from './fit.js';
 
-const VERSION = 'v0.2 맛보기';
+const VERSION = 'v0.3 맛보기';
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
-const bar = document.getElementById('bar'), swap = document.getElementById('swap');
-let theme = themes.tteok, game, view, held = null, overAt = 0;
+const [bar, cardButton, gaugeButton, menuButton, panel] = ['bar', 'card', 'gauge', 'menu', 'panel'].map(id => document.getElementById(id));
+let theme = themes.tteok, game, view, held = null, overAt = 0, menuOpen = false, shown = '';
 
 function start() {
   game = createGame(theme);
   held = null;
-  swap.textContent = theme === themes.tteok ? '빵으로 바꾸기' : '떡으로 바꾸기';
+  menuOpen = false;
 }
 
 function resize() {
@@ -25,22 +26,26 @@ function resize() {
   canvas.height = Math.round(h * view.dpr);
   bar.style.left = bar.style.right = view.offsetX + 20 * view.scale + 'px';
   bar.style.top = view.offsetY + (954 + view.barDy) * view.scale - 48 + 'px';
+  menuButton.style.left = view.offsetX + 516 * view.scale - 44 + 'px';
+  menuButton.style.top = view.offsetY + (64 + view.topY) * view.scale - 22 + 'px';
 }
 
 const gameX = e => (e.clientX - view.offsetX) / view.scale;
+const gameY = e => (e.clientY - view.offsetY) / view.scale - view.bowlDy;
 canvas.addEventListener('pointerdown', e => {
   if (held) return;
   canvas.setPointerCapture(e.pointerId);
-  held = { id: e.pointerId, over: game.phase === 'over', paused: game.phase === 'pause' };
+  held = { id: e.pointerId, over: game.phase === 'over', paused: game.phase === 'pause', target: game.phase === 'target' };
   if (game.phase === 'pause') resume(game);
   aim(game, gameX(e));
 });
 canvas.addEventListener('pointermove', e => { if (!held || held.id === e.pointerId) aim(game, gameX(e)); });
 canvas.addEventListener('pointerup', e => {
   if (held?.id !== e.pointerId) return;
-  const { over, paused } = held;
+  const { over, paused, target } = held;
   held = null;
   if (over) { if (performance.now() - overAt > 600) start(); return; }
+  if (target) { targetSkill(game, itemAt(game.world, gameX(e), gameY(e))); return; }
   if (paused) return; // 이어 하려고 누른 것은 떨어뜨리지 않아요
   aim(game, gameX(e));
   drop(game);
@@ -48,8 +53,52 @@ canvas.addEventListener('pointerup', e => {
 canvas.addEventListener('pointercancel', () => { held = null; });
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { held = null; pause(game); } });
-swap.onclick = () => { theme = theme === themes.tteok ? themes.bread : themes.tteok; start(); };
-document.getElementById('again').onclick = start;
+cardButton.onclick = () => openCard(game);
+gaugeButton.onclick = () => openGauge(game);
+menuButton.onclick = () => { if (game.phase === 'play') pause(game); menuOpen = true; };
+
+// 버튼과 고르기 창. 내용이 바뀔 때만 다시 만들어요.
+function syncButtons() {
+  const { skills, phase } = game, ready = gaugeReady(skills), danger = inDanger(game), need = gaugeNeed(skills);
+  const target = phase === 'target', skill = SKILLS.find(s => s.id === skills.card);
+  bar.hidden = phase === 'over';
+  cardButton.innerHTML = target ? '취소' : skill ? `<small>시작 카드</small>${skill.name}` : '<small>시작 카드</small>사용함';
+  cardButton.disabled = !target && (!skill || phase !== 'play');
+  cardButton.onclick = () => (target ? cancelSkill(game) : openCard(game));
+  gaugeButton.textContent = target ? (skills.active.id === 'grow' ? '키우고 싶은 것을 누르세요' : '빼고 싶은 것을 누르세요') : ready ? '스킬 고르기!' : `스킬 ${skills.gauge}/${need}`;
+  gaugeButton.disabled = target || !ready;
+  gaugeButton.style.setProperty('--full', target ? '0%' : skills.gauge / need * 100 + '%');
+  gaugeButton.classList.toggle('ready', ready && !target);
+  gaugeButton.classList.toggle('danger', ready && danger && phase === 'play');
+  cardButton.classList.toggle('danger', !!skill && danger && phase === 'play');
+}
+
+function syncPanel() {
+  const kind = menuOpen ? 'menu' : ['choose', 'pickItem'].includes(game.phase) ? game.phase : '';
+  panel.hidden = !kind;
+  if (!kind) return;
+  const box = panel.firstElementChild;
+  const add = (html, onclick, cls = '') => { const b = document.createElement('button'); b.innerHTML = html; b.onclick = onclick; b.className = cls; box.append(b); };
+  box.innerHTML = `<h2>${kind === 'menu' ? '잠깐 멈췄어요' : kind === 'choose' ? game.skills.notice?.text ?? '스킬을 하나 고르세요' : '무엇을 2개 뽑을까요?'}</h2>`;
+  if (kind === 'menu') {
+    add('계속하기', () => { menuOpen = false; resume(game); });
+    add(theme === themes.tteok ? '빵으로 바꾸기' : '떡으로 바꾸기', () => { theme = theme === themes.tteok ? themes.bread : themes.tteok; start(); });
+    add('처음부터 다시', start);
+  } else {
+    if (kind === 'choose') for (const s of SKILLS) add(`${s.name}<small>${s.desc}</small>`, () => chooseSkill(game, s.id));
+    else theme.items.slice(0, 5).forEach((it, i) => add(`${i + 1}단계 ${it.name}`, () => pickSkillStage(game, i + 1)));
+    add('취소', () => cancelSkill(game), 'cancel');
+  }
+}
+
+function sync() {
+  const { skills: s, phase } = game;
+  const key = [theme.id, phase, menuOpen, s.card, s.gauge, s.uses, s.active?.id, s.notice?.text, inDanger(game)].join();
+  if (key === shown) return;
+  shown = key;
+  syncButtons();
+  syncPanel();
+}
 
 function text(s, x, y, size, color, align = 'center', outline) {
   ctx.font = `700 ${size}px system-ui, sans-serif`;
@@ -107,15 +156,15 @@ function draw(now) {
 
   ctx.save();
   ctx.translate(0, view.topY);
-  rounded(24, 20, 250, 88, 24, 'rgba(255,255,255,.88)');
+  rounded(24, 20, 222, 88, 24, 'rgba(255,255,255,.88)');
   text('점수', 44, 42, 19, '#8a7a5c', 'left');
   text(game.score.toLocaleString(), 44, 78, 38, '#5b4636', 'left');
-  text(VERSION, 262, 42, 15, '#a89a80', 'right');
-  rounded(290, 20, 226, 88, 24, 'rgba(255,255,255,.88)');
+  text(VERSION, 234, 42, 15, '#a89a80', 'right');
+  rounded(256, 20, 186, 88, 24, 'rgba(255,255,255,.88)');
   const next = theme.items[game.next - 1];
-  text('다음', 310, 42, 19, '#8a7a5c', 'left');
-  text(next.name, 310, 78, 22, '#5b4636', 'left');
-  drawItem(game.next, 456, 64, 0, Math.min(1, 100 / next.w));
+  text('다음', 272, 42, 19, '#8a7a5c', 'left');
+  text(next.name, 272, 78, 20, '#5b4636', 'left');
+  drawItem(game.next, 392, 60, 0, Math.min(1, 78 / next.w));
   ctx.restore();
 
   ctx.save();
@@ -141,7 +190,13 @@ function draw(now) {
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  for (const item of game.world.items) { const p = itemPose(item); drawItem(item.stage, p.x, p.y, p.angle); }
+  const wobble = game.skills.shakeLeft > 0 ? Math.sin(now / 40) * 5 : 0, target = game.phase === 'target';
+  const cannot = item => game.skills.active?.id === 'grow' && item.stage > config.growMaxStage;
+  for (const item of game.world.items) {
+    const p = itemPose(item);
+    ctx.globalAlpha = target && cannot(item) ? 0.3 : 1;
+    drawItem(item.stage, p.x + wobble, p.y, p.angle);
+  }
   ctx.globalAlpha = game.cooldown > 0 ? 0.35 : 1;
   if (game.phase !== 'over') drawItem(game.current, game.aimX, config.dropY, 0);
   ctx.globalAlpha = 1;
@@ -151,7 +206,8 @@ function draw(now) {
     if (e.combo > 1) text(e.combo + '연속!', x, y - 32, 28, '#ff7f50', 'center', '#fff');
     text('+' + e.points, x, y, 28, '#5b4636', 'center', '#fff');
   }
-  if (game.phase === 'over' || game.phase === 'pause') {
+  if (game.skills.notice) { rounded(90, 470, 360, 60, 30, 'rgba(70, 45, 30, .88)'); text(game.skills.notice.text, 270, 501, 23, '#fff'); }
+  if (game.phase === 'over' || (game.phase === 'pause' && !menuOpen)) {
     rounded(60, 380, 420, 210, 30, 'rgba(70, 45, 30, .88)');
     const over = game.phase === 'over', best = theme.items[game.topStage - 1];
     text(over ? theme.overText : '잠깐 멈췄어요', 270, 430, 34, '#fff');
@@ -168,6 +224,7 @@ function frame(now) {
   last = now;
   if (before !== 'over' && game.phase === 'over') overAt = now;
   game.sounds.length = 0;
+  sync();
   draw(now);
   requestAnimationFrame(frame);
 }
