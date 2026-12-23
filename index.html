@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="빵떡머지">
+<meta name="theme-color" content="#e9f3dc">
+<title>이게머지? 빵떡이지!</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f8ecd4; overscroll-behavior: none; }
+  body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font-family: system-ui, sans-serif; }
+  #game { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; display: block; }
+  #safe { position: fixed; visibility: hidden; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  #bar { position: fixed; display: flex; gap: 10px; justify-content: center; }
+  #bar button { flex: 1; min-height: 44px; border: 0; border-radius: 14px; background: #fff; color: #5b4636; font: 700 16px system-ui, sans-serif; touch-action: manipulation; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="safe"></div>
+<div id="bar"><button id="swap"></button><button id="again">처음부터 다시</button></div>
+<script src="./vendor/matter.min.js"></script>
+<script type="module" src="./src/playtest.js"></script>
+</body>
+</html>
