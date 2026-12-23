@@ -36,8 +36,27 @@
 <button id="menu" aria-label="메뉴">☰</button>
 <div id="bar"><button id="card"></button><button id="gauge"></button></div>
 <div id="panel" hidden><div></div></div>
-<div id="loading"></div>
-<script src="./vendor/matter.min.js"></script>
-<script type="module" src="./src/playtest.js"></script>
+<div id="loading">떡이랑 빵을 굽고 있어요…</div>
+<script>
+// 파일 하나라도 못 받으면 두 번까지 저절로 다시 열고, 그래도 안 되면 알려 줘요.
+let started = false, failed = false;
+function loadFailed() {
+  if (started || failed) return;
+  failed = true;
+  let tries = 2;
+  try { tries = Number(sessionStorage.getItem('bt-tries')) || 0; sessionStorage.setItem('bt-tries', tries + 1); } catch {}
+  if (tries < 2) { setTimeout(() => location.reload(), 800); return; }
+  const loading = document.getElementById('loading');
+  loading.textContent = '인터넷이 잠깐 끊겼나 봐요. 누르면 다시 열어요';
+  loading.onclick = () => location.reload();
+}
+function gameStarted() {
+  started = true;
+  try { sessionStorage.removeItem('bt-tries'); } catch {}
+}
+addEventListener('error', loadFailed);
+</script>
+<script src="./vendor/matter.min.js" onerror="loadFailed()"></script>
+<script type="module" src="./src/playtest.js" onerror="loadFailed()"></script>
 </body>
 </html>

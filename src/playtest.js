@@ -7,7 +7,7 @@ import { SKILLS, gaugeNeed, gaugeReady, openCard, openGauge, chooseSkill, pickSk
 import { fitView } from './fit.js';
 import { loadSprites, drawSprite } from './sprites.js';
 
-const VERSION = 'v0.4';
+const VERSION = 'v0.4.1';
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
 const [bar, cardButton, gaugeButton, menuButton, panel] = ['bar', 'card', 'gauge', 'menu', 'panel'].map(id => document.getElementById(id));
 let theme = themes.tteok, game, view, held = null, overAt = 0, menuOpen = false, shown = '';
@@ -215,6 +215,7 @@ function load() {
   loading.textContent = '떡이랑 빵을 굽고 있어요…';
   loadSprites(themes, VERSION).then(() => {
     loading.hidden = true;
+    gameStarted(); // index.html에 있어요
     last = performance.now();
     requestAnimationFrame(frame);
   }, () => {
