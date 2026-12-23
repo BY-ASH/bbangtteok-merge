@@ -2,20 +2,46 @@
 import { config } from './config.js';
 import { themes } from './themes/index.js';
 import { createGame, aim, drop, update, inDanger, dangerLeft, pause, resume } from './game.js';
-import { itemPose, itemAt } from './world.js';
-import { SKILLS, gaugeNeed, gaugeReady, openCard, openGauge, chooseSkill, pickSkillStage, targetSkill, cancelSkill } from './skills.js';
+import { itemPose } from './world.js';
+import { SKILLS, gaugeNeed, gaugeReady, openCard, openGauge, chooseSkill, pickSkillStage, cancelSkill } from './skills.js';
 import { fitView } from './fit.js';
 import { loadSprites, drawSprite } from './sprites.js';
+import { createInput } from './input.js';
+import { createSound } from './sound.js';
+import { loadBest, saveBest, saveTop, loadMuted, saveMuted, saveGame, loadGame, clearGame } from './storage.js';
 
-const VERSION = 'v0.4.1';
+const VERSION = 'v0.5';
+const SAVE_EVERY = 2; // 하던 판을 저장하는 간격(초)
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
 const [bar, cardButton, gaugeButton, menuButton, panel] = ['bar', 'card', 'gauge', 'menu', 'panel'].map(id => document.getElementById(id));
-let theme = themes.tteok, game, view, held = null, overAt = 0, menuOpen = false, shown = '';
+let store = null;
+try { store = localStorage; } catch { /* 저장 못 해도 게임은 돼요 */ }
+let theme = themes.tteok, game, view, best = 0, menuOpen = false, shown = '', drawn = '', saveLeft = SAVE_EVERY, restored = false;
 
-function start() {
-  game = createGame(theme);
-  held = null;
+let audio = null;
+try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { /* 소리 없이 해요 */ }
+let muted = loadMuted(store);
+const sound = createSound(audio, muted);
+
+const app = { get game() { return game; }, overAt: 0, restart: () => start() };
+const input = createInput(app);
+
+function begin(next) {
+  game = next;
+  theme = game.theme;
+  best = loadBest(store, theme.id);
   menuOpen = false;
+  input.cancel();
+}
+function start(nextTheme = theme) {
+  restored = false;
+  clearGame(store);
+  begin(createGame(nextTheme));
+}
+// 판이 끝나거나 그만둘 때 기록을 남겨요.
+function record() {
+  saveBest(store, theme.id, game.score);
+  saveTop(store, theme.id, game.topStage);
 }
 
 function resize() {
@@ -34,26 +60,25 @@ function resize() {
 const gameX = e => (e.clientX - view.offsetX) / view.scale;
 const gameY = e => (e.clientY - view.offsetY) / view.scale - view.bowlDy;
 canvas.addEventListener('pointerdown', e => {
-  if (held) return;
-  canvas.setPointerCapture(e.pointerId);
-  held = { id: e.pointerId, over: game.phase === 'over', paused: game.phase === 'pause', target: game.phase === 'target' };
-  if (game.phase === 'pause') resume(game);
-  aim(game, gameX(e));
+  try { canvas.setPointerCapture(e.pointerId); } catch { /* 괜찮아요 */ }
+  input.down(e.pointerId, gameX(e));
 });
-canvas.addEventListener('pointermove', e => { if (!held || held.id === e.pointerId) aim(game, gameX(e)); });
-canvas.addEventListener('pointerup', e => {
-  if (held?.id !== e.pointerId) return;
-  const { over, paused, target } = held;
-  held = null;
-  if (over) { if (performance.now() - overAt > 600) start(); return; }
-  if (target) { targetSkill(game, itemAt(game.world, gameX(e), gameY(e))); return; }
-  if (paused) return; // 이어 하려고 누른 것은 떨어뜨리지 않아요
-  aim(game, gameX(e));
-  drop(game);
-});
-canvas.addEventListener('pointercancel', () => { held = null; });
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { held = null; pause(game); } });
+canvas.addEventListener('pointermove', e => input.move(e.pointerId, gameX(e)));
+canvas.addEventListener('pointerup', e => input.up(e.pointerId, gameX(e), gameY(e), performance.now()));
+for (const name of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(name, e => input.cancel(e.pointerId));
+// 그릇을 누르고 있는 동안 다른 손가락이 버튼을 눌러도 무시해요.
+document.addEventListener('click', e => { if (input.holding) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('pointerup', () => sound.wake(), true);
+for (const name of ['contextmenu', 'gesturestart']) document.addEventListener(name, e => e.preventDefault());
+
+function leave() {
+  input.cancel();
+  pause(game);
+  saveGame(store, game);
+  sound.sleep();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
+addEventListener('pagehide', leave);
 cardButton.onclick = () => openCard(game);
 gaugeButton.onclick = () => openGauge(game);
 menuButton.onclick = () => { if (game.phase === 'play') pause(game); menuOpen = true; };
@@ -83,8 +108,21 @@ function syncPanel() {
   box.innerHTML = `<h2>${kind === 'menu' ? '잠깐 멈췄어요' : kind === 'choose' ? game.skills.notice?.text ?? '스킬을 하나 고르세요' : '무엇을 2개 뽑을까요?'}</h2>`;
   if (kind === 'menu') {
     add('계속하기', () => { menuOpen = false; resume(game); });
-    add(theme === themes.tteok ? '빵으로 바꾸기' : '떡으로 바꾸기', () => { theme = theme === themes.tteok ? themes.bread : themes.tteok; start(); });
-    add('처음부터 다시', start);
+    const other = theme === themes.tteok ? themes.bread : themes.tteok;
+    // 하던 판이 있으면 실수로 끝내지 않게 한 번 더 물어봐요.
+    const twice = (label, act) => add(label, e => {
+      const button = e.currentTarget;
+      if (!game.world.items.length || button.dataset.sure) { record(); act(); return; }
+      button.dataset.sure = 1;
+      button.textContent = '한 번 더 누르면 지금 판이 끝나요';
+      button.classList.add('ready');
+    });
+    twice(other.name + ' 버전으로 바꾸기', () => start(other));
+    twice('처음부터 다시', () => start());
+    add(muted ? '소리 켜기' : '소리 끄기', () => { muted = !muted; saveMuted(store, muted); sound.setMuted(muted); shown = ''; });
+    const version = document.createElement('p');
+    version.textContent = VERSION;
+    box.append(version);
   } else {
     if (kind === 'choose') for (const s of SKILLS) add(`${s.name}<small>${s.desc}</small>`, () => chooseSkill(game, s.id));
     else theme.items.slice(0, 5).forEach((it, i) => add(`${i + 1}단계 ${it.name}`, () => pickSkillStage(game, i + 1)));
@@ -134,7 +172,7 @@ function draw(now) {
   rounded(24, 20, 222, 88, 24, 'rgba(255,255,255,.88)');
   text('점수', 44, 42, 19, '#8a7a5c', 'left');
   text(game.score.toLocaleString(), 44, 78, 38, '#5b4636', 'left');
-  text(VERSION, 234, 42, 15, '#a89a80', 'right');
+  text('최고 ' + Math.max(best, game.score).toLocaleString(), 234, 42, 16, '#a8876a', 'right');
   rounded(256, 20, 186, 88, 24, 'rgba(255,255,255,.88)');
   const next = theme.items[game.next - 1];
   text('다음', 272, 42, 19, '#8a7a5c', 'left');
@@ -184,9 +222,10 @@ function draw(now) {
   if (game.skills.notice) { rounded(90, 470, 360, 60, 30, 'rgba(70, 45, 30, .88)'); text(game.skills.notice.text, 270, 501, 23, '#fff'); }
   if (game.phase === 'over' || (game.phase === 'pause' && !menuOpen)) {
     rounded(60, 380, 420, 210, 30, 'rgba(70, 45, 30, .88)');
-    const over = game.phase === 'over', best = theme.items[game.topStage - 1];
-    text(over ? theme.overText : '잠깐 멈췄어요', 270, 430, 34, '#fff');
-    text(`점수 ${game.score.toLocaleString()}${best ? ` · ${game.topStage}단계 ${best.name}` : ''}`, 270, 485, 24, '#ffe9c4');
+    const over = game.phase === 'over', made = theme.items[game.topStage - 1];
+    text(over ? theme.overText : restored ? '하던 판이 남아 있어요' : '잠깐 멈췄어요', 270, 430, 34, '#fff');
+    if (over && game.score > best) text('새 최고 점수!', 270, 354, 34, '#ff7f50', 'center', '#fff');
+    text(`점수 ${game.score.toLocaleString()}${made ? ` · ${game.topStage}단계 ${made.name}` : ''}`, 270, 485, 24, '#ffe9c4');
     text(over ? '누르면 다시 시작해요' : '누르면 이어서 해요', 270, 540, 22, '#fff');
   }
   ctx.restore();
@@ -194,19 +233,34 @@ function draw(now) {
 
 let last = performance.now();
 function frame(now) {
-  const before = game.phase;
-  update(game, (now - last) / 1000);
+  requestAnimationFrame(frame);
+  const before = game.phase, dt = (now - last) / 1000;
   last = now;
-  if (before !== 'over' && game.phase === 'over') overAt = now;
+  update(game, dt);
+  if (game.phase === 'play') {
+    restored = false;
+    saveLeft -= dt;
+    if (saveLeft <= 0) { saveLeft = SAVE_EVERY; saveGame(store, game); }
+  }
+  if (before !== 'over' && game.phase === 'over') {
+    app.overAt = now;
+    record();
+    clearGame(store);
+  }
+  sound.play(game.sounds);
   game.sounds.length = 0;
   sync();
+  // 멈춘 동안에는 달라진 것이 있을 때만 그려서 배터리를 아껴요.
+  const still = game.phase === 'pause' ? [theme.id, menuOpen, canvas.width, canvas.height, view.scale].join() : '';
+  if (still && still === drawn) return;
+  drawn = still;
   draw(now);
-  requestAnimationFrame(frame);
 }
 
-if (new URLSearchParams(location.search).has('debug')) window.__app = { get game() { return game; }, get view() { return view; }, update, drop, aim };
-addEventListener('resize', resize);
-start();
+if (new URLSearchParams(location.search).has('debug')) window.__app = { get game() { return game; }, get view() { return view; }, update, drop, aim, sound, audio };
+addEventListener('resize', () => { resize(); drawn = ''; });
+const saved = loadGame(store, themes);
+if (saved) { restored = true; begin(saved); } else start();
 resize();
 
 const loading = document.getElementById('loading');
@@ -218,6 +272,7 @@ function load() {
     gameStarted(); // index.html에 있어요
     last = performance.now();
     requestAnimationFrame(frame);
+    sound.load(name => fetch(`assets/sounds/${name}.wav?v=${VERSION}`).then(r => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }));
   }, () => {
     loading.textContent = '그림을 불러오지 못했어요. 누르면 다시 해 볼게요';
     loading.onclick = load;
