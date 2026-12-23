@@ -159,9 +159,9 @@
 ## 올리는 곳과 앱 배포
 | 저장소 | 공개 | 들어가는 것 |
 |---|---|---|
-| **`bbangtteok-merge`** | 공개 | 게임만. GitHub Pages로 휴대폰에서 바로 연다: `https://ansh925-hub.github.io/bbangtteok-merge/` |
+| **`bbangtteok-merge`** | 공개 | 게임만. GitHub Pages로 휴대폰에서 바로 연다: `https://by-ash.github.io/bbangtteok-merge/` |
 | **`bbangtteok-merge-app`** | 비공개 | 기획서, 제작 계획서, 스토어 글과 그림, 앱 만드는 순서. 지금의 `game2` 폴더가 이 저장소가 된다 |
-| `ansh925-hub.github.io` (이미 있음) | 공개 | 앱 인증 파일. 앱을 만들 때 빵떡머지 항목만 **추가**하고 찰떡방위대 항목은 그대로 둔다 |
+| `by-ash.github.io` (이미 있음) | 공개 | 앱 인증 파일. 앱을 만들 때 빵떡머지 항목만 **추가**하고 찰떡방위대 항목은 그대로 둔다 |
 
 - 나누는 까닭: 무료 GitHub Pages는 공개 저장소가 필요하고, 기획 메모와 PC 폴더 경로는 공개할 필요가 없다.
 - **앱 서명 키와 비밀번호는 비공개 저장소에도 올리지 않는다.** 사용자가 개인 보관한다.

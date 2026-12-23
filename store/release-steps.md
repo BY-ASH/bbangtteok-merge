@@ -6,7 +6,7 @@
 - 패키지 이름: **`com.bbangtteok.merge`** (2026-12-23 사용자 확정). 출시한 뒤에는 못 바꿔요.
 
 ## 1. 앱 파일 만들기
-1. https://www.pwabuilder.com 에서 `https://ansh925-hub.github.io/bbangtteok-merge/` 를 넣고 **Start**
+1. https://www.pwabuilder.com 에서 `https://by-ash.github.io/bbangtteok-merge/` 를 넣고 **Start**
 2. **Package For Stores** → Google Play → **Package ID** 를 `com.bbangtteok.merge` 로 바꾸기
 3. 확인: Start URL `/bbangtteok-merge/`, App name `이게머지? 빵떡이지!`, Short name `빵떡머지`, Signing key 는 New
 4. ZIP 받기. `.apk`는 시험용, `.aab`는 스토어에 올리는 파일이에요.
@@ -16,7 +16,7 @@
 - 다음에 고친 앱을 올릴 때도 같은 키가 필요해요.
 
 ## 3. 주소창 없애기
-- ZIP 안 `assetlinks.json` 내용을 `ansh925-hub.github.io` 저장소의 `.well-known/assetlinks.json`에 **더해요**.
+- ZIP 안 `assetlinks.json` 내용을 `by-ash.github.io` 저장소의 `.well-known/assetlinks.json`에 **더해요**.
 - 그 파일에는 찰떡방위대 내용도 있어요. 지우지 말고 목록에 한 개를 추가해요.
 
 ## 4. 휴대폰에서 확인

@@ -152,8 +152,8 @@ test('고르는 동안 멈춘다', () => { const a = g(); drop(a); const y = a.w
 - [ ] **Step 4:** `npm test` → PASS
 - [ ] **Step 5:** `git add src tests && git commit -m "2단계: 점수·연속·끝나는 규칙"`
 - [ ] **Step 6: 맛보기 화면.** `index.html`과 `src/playtest.js`에 색칠한 윤곽선, 이름, 점수, 선만 있는 임시 화면을 만든다(떡·빵 바꾸기 버튼, 구석에 버전 글자 `v0.2`). 터치로 조작되고 위 세 크기에서 화면에 맞아야 한다. 작업 폴더의 `.claude/launch.json`에 `bbangtteok`을 추가한다: `python -m http.server 8001 --bind 127.0.0.1 --directory bbangtteok-merge`, 포트 8001. 콘솔 오류 0개를 확인하고 커밋한다.
-- [ ] **Step 7: GitHub에 올리기.** 이름이 비어 있는지 다시 보고 `gh repo create ansh925-hub/bbangtteok-merge --public --source . --push`, `gh api -X POST repos/ansh925-hub/bbangtteok-merge/pages -f "source[branch]=main" -f "source[path]=/"`. `game2`는 `gh repo create ansh925-hub/bbangtteok-merge-app --private --source . --push`. 만든 뒤 공개 여부를 `gh repo view --json visibility`로 각각 확인한다. 막히면 우회하지 않고 사용자에게 알린다.
-- [ ] **Step 8: 주소 확인.** 브라우저로 `https://ansh925-hub.github.io/bbangtteok-merge/`를 열어 `v0.2`와 콘솔 오류 0개를 확인한다(처음에는 몇 분 걸린다).
+- [ ] **Step 7: GitHub에 올리기.** 이름이 비어 있는지 다시 보고 `gh repo create BY-ASH/bbangtteok-merge --public --source . --push`, `gh api -X POST repos/BY-ASH/bbangtteok-merge/pages -f "source[branch]=main" -f "source[path]=/"`. `game2`는 `gh repo create BY-ASH/bbangtteok-merge-app --private --source . --push`. 만든 뒤 공개 여부를 `gh repo view --json visibility`로 각각 확인한다. 막히면 우회하지 않고 사용자에게 알린다.
+- [ ] **Step 8: 주소 확인.** 브라우저로 `https://by-ash.github.io/bbangtteok-merge/`를 열어 `v0.2`와 콘솔 오류 0개를 확인한다(처음에는 몇 분 걸린다).
 - [ ] **Step 9: 멈추고 사용자가 휴대폰으로 해 보게 한다.** 떨어지는 빠르기, 크기, 쌓이는 느낌, 끊김을 묻고 답을 `config.js`와 `themes/`에 반영한다. **사용자가 좋다고 할 때까지 Task 3으로 넘어가지 않는다.**
 
 ### Task 3: 특수 스킬
@@ -310,7 +310,7 @@ test('넓은 화면은 가운데', () => { const f = fitView(1280, 800, 0, 0); a
 
 - [ ] **Step 1: 실패하는 테스트.** `manifest`의 `name`은 `이게머지? 빵떡이지!`, `short_name`은 `빵떡머지`, `display`는 `standalone`, `orientation`은 `portrait`, `start_url`·`scope`는 `./`. `sw.js`의 저장 목록이 `index.html`, `src/**`, `vendor/matter.min.js`, `assets/**`의 실제 파일과 정확히 같다.
 - [ ] **Step 2: 구현.** 아이콘은 찹쌀떡과 식빵이 나란히 있는 얼굴 그림(가운데 80% 안). `sw.js`는 **인터넷이 되면 새것 먼저**, 안 되면 저장한 것(고친 내용이 휴대폰에 늦게 보이는 일을 막음). `privacy.html`은 "정보를 모으지 않고, 점수는 이 기기에만 저장돼요"와 가져온 것(Matter.js MIT, 주아체 OFL). 개인 이메일은 넣지 않는다.
-- [ ] **Step 3: 배포 문서.** `chaltteok-defense/docs`의 앱 만들기와 출시 순서를 빵떡머지에 맞게 고쳐 `game2/store/`에 둔다. 패키지 이름은 제안값 `com.bbangtteok.merge`, 확정은 사용자에게 다시 묻는다고 적는다. `ansh925-hub.github.io`는 이번에 고치지 않는다.
+- [ ] **Step 3: 배포 문서.** `chaltteok-defense/docs`의 앱 만들기와 출시 순서를 빵떡머지에 맞게 고쳐 `game2/store/`에 둔다. 패키지 이름은 제안값 `com.bbangtteok.merge`, 확정은 사용자에게 다시 묻는다고 적는다. `by-ash.github.io`는 이번에 고치지 않는다.
 - [ ] **Step 4: 확인.** `npm test` → PASS. 올린 주소를 한 번 연 뒤 네트워크를 끄고 다시 열어도 시작되는지, 콘솔 오류 0개인지 본다.
 - [ ] **Step 5:** 두 저장소에 각각 커밋하고 push. `git commit -m "7단계: 설치와 앱 배포 준비"`. 사용자에게 휴대폰 홈 화면 추가를 부탁한다.
 - [ ] **Step 6: 전체 검토.** 새 검토자가 공개 저장소 전체를 한 번 살펴보고, 진짜 문제만 고쳐 다시 올린다.
