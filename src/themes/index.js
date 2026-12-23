@@ -1,10 +1,12 @@
 import tteok from './tteok.js';
 import bread from './bread.js';
+import { art } from '../art.js';
 import { hullOf } from '../shapes.js';
 
-const build = ({ shapes, ...theme }) => ({
+const build = ({ names, ...theme }) => ({
   ...theme,
-  items: shapes.map(([name, w, h, outline, color, hole = 0]) => ({ name, w, h, outline, hull: hullOf(outline), color, hole })),
+  art: `assets/${theme.id}.webp`,
+  items: art[theme.id].map(({ rect, w, h, outline }, i) => ({ name: names[i], rect, w, h, hull: hullOf(outline) })),
 });
 
 export const themes = { tteok: build(tteok), bread: build(bread) };

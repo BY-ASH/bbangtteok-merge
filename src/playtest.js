@@ -5,8 +5,9 @@ import { createGame, aim, drop, update, inDanger, dangerLeft, pause, resume } fr
 import { itemPose, itemAt } from './world.js';
 import { SKILLS, gaugeNeed, gaugeReady, openCard, openGauge, chooseSkill, pickSkillStage, targetSkill, cancelSkill } from './skills.js';
 import { fitView } from './fit.js';
+import { loadSprites, drawSprite } from './sprites.js';
 
-const VERSION = 'v0.3 맛보기';
+const VERSION = 'v0.4';
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
 const [bar, cardButton, gaugeButton, menuButton, panel] = ['bar', 'card', 'gauge', 'menu', 'panel'].map(id => document.getElementById(id));
 let theme = themes.tteok, game, view, held = null, overAt = 0, menuOpen = false, shown = '';
@@ -116,33 +117,7 @@ function rounded(x, y, w, h, r, color) {
   ctx.fill();
 }
 
-function drawItem(stage, x, y, angle, scale = 1) {
-  const it = theme.items[stage - 1], dark = stage === 6 && theme === themes.bread;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.scale(scale, scale);
-  ctx.beginPath();
-  it.outline.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-  ctx.closePath();
-  if (it.hole) { ctx.moveTo(it.hole, 0); ctx.arc(0, 0, it.hole, 0, Math.PI * 2); }
-  ctx.fillStyle = it.color;
-  ctx.fill('evenodd');
-  ctx.strokeStyle = 'rgba(90, 60, 40, .55)';
-  ctx.lineWidth = 2.5;
-  ctx.lineJoin = 'round';
-  ctx.stroke();
-  const ink = dark ? '#fff' : '#4b342c', s = Math.min(it.h / 13, 7), fy = it.hole ? 36 : it.name === '크루아상' ? -14 : 0;
-  ctx.fillStyle = ink;
-  for (const q of [-1, 1]) { ctx.beginPath(); ctx.arc(q * s * 2.6, fy, s * 0.8, 0, 7); ctx.fill(); }
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = s * 0.5;
-  ctx.beginPath();
-  ctx.arc(0, fy + s * 0.6, s, 0.3, Math.PI - 0.3);
-  ctx.stroke();
-  if (stage >= 7 && !it.hole) text(it.name, 0, fy + s * 4.5, 20, ink);
-  ctx.restore();
-}
+const drawItem = (...at) => drawSprite(ctx, theme, ...at);
 
 function draw(now) {
   const { bowl } = config, c = theme.colors, k = view.scale * view.dpr;
@@ -164,7 +139,7 @@ function draw(now) {
   const next = theme.items[game.next - 1];
   text('다음', 272, 42, 19, '#8a7a5c', 'left');
   text(next.name, 272, 78, 20, '#5b4636', 'left');
-  drawItem(game.next, 392, 60, 0, Math.min(1, 78 / next.w));
+  drawItem(game.next, 390, 64, 0, Math.min(1.3, 84 / next.w, 72 / next.h));
   ctx.restore();
 
   ctx.save();
@@ -233,4 +208,18 @@ if (new URLSearchParams(location.search).has('debug')) window.__app = { get game
 addEventListener('resize', resize);
 start();
 resize();
-requestAnimationFrame(frame);
+
+const loading = document.getElementById('loading');
+function load() {
+  loading.onclick = null;
+  loading.textContent = '떡이랑 빵을 굽고 있어요…';
+  loadSprites(themes, VERSION).then(() => {
+    loading.hidden = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  }, () => {
+    loading.textContent = '그림을 불러오지 못했어요. 누르면 다시 해 볼게요';
+    loading.onclick = load;
+  });
+}
+load();

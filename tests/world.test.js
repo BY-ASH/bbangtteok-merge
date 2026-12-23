@@ -29,10 +29,9 @@ for (const theme of [themes.tteok, themes.bread]) {
     for (const { body: { bounds: b } } of w.items) assert.ok(b.min.x > 37 && b.max.x < 503 && b.max.y < 858);
   });
 }
-test('타원은 부딪힘 선도 좌우·위아래가 같다', () => {
-  for (const it of themes.tteok.items.filter((_, i) => [0, 1, 2, 5, 7].includes(i))) {
-    const has = (x, y) => it.hull.some(p => Math.hypot(p[0] - x, p[1] - y) < 0.01);
-    assert.ok(it.hull.every(([x, y]) => has(-x, -y) && has(-x, y)), it.name);
+test('좌우가 같은 그림은 부딪힘 선도 좌우가 같다', () => {
+  for (const it of [...themes.tteok.items, ...themes.bread.items].filter(it => it.name !== '가래떡')) {
+    assert.ok(it.hull.every(([x, y]) => it.hull.some(p => Math.hypot(p[0] + x, p[1] - y) < 0.02)), it.name);
   }
 });
 test('같은 것 둘은 다음 단계 하나', () => {
