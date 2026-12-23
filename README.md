@@ -2,7 +2,7 @@
 
 같은 떡, 같은 빵을 붙여서 점점 크게 만드는 한 손 퍼즐이에요. 휴대폰에 맞춰 만들었어요.
 
-**바로 해 보기:** https://ansh925-hub.github.io/bbangtteok-merge/
+**바로 해 보기:** https://by-ash.github.io/bbangtteok-merge/
 
 ## 하는 법
 
@@ -48,7 +48,7 @@ npm test      # 자동 검사
 - [Matter.js](https://github.com/liabru/matter-js) — MIT 라이선스 (`vendor/`)
 - [주아체](https://fonts.google.com/specimen/Jua) — SIL Open Font License 1.1 (`assets/fonts/`)
 
-[개인정보 안내](https://ansh925-hub.github.io/bbangtteok-merge/privacy.html)
+[개인정보 안내](https://by-ash.github.io/bbangtteok-merge/privacy.html)
 
 ## 기획과 출시 자료
 

@@ -17,7 +17,7 @@
 | 무엇 | 상태 |
 |---|---|
 | 아이콘 512×512 | 있음: `bbangtteok-merge/assets/icons/icon-512.png` |
-| 개인정보 안내 주소 | 있음: https://ansh925-hub.github.io/bbangtteok-merge/privacy.html |
+| 개인정보 안내 주소 | 있음: https://by-ash.github.io/bbangtteok-merge/privacy.html |
 | 대표 이미지 1024×500 | 시안 있음: `store/images/feature.png` |
 | 스크린샷 1080×1920 4장 | 시안 있음: `store/images/screenshot-1~4.png` (다시 만들기: `node store/images/make.mjs`) |
 | 데이터 보안 양식 | "수집·공유하는 데이터 없음"으로 적기 |
