@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/bbangtteok-merge/assets/fonts/jua.css">
+<style>html,body{margin:0;overflow:hidden}canvas{width:1024px;height:500px;display:block}</style><canvas id="c" width="2048" height="1000"></canvas>
+<script type="module">
+// 스토어 대표 이미지 1024×500
+import { themes } from '/bbangtteok-merge/src/themes/index.js';
+import { loadSprites, drawItem } from '/bbangtteok-merge/src/sprites.js';
+for (const t of Object.values(themes)) t.art = '/bbangtteok-merge/' + t.art;
+await Promise.all([loadSprites(themes), document.fonts.load("80px 'Jua'", '이게머지빵떡?!')]);
+const g = document.getElementById('c').getContext('2d'); g.scale(2, 2);
+const bg = g.createLinearGradient(0, 0, 1024, 0); bg.addColorStop(0, '#dcefc6'); bg.addColorStop(.5, '#fff3d9'); bg.addColorStop(1, '#ffcfae'); g.fillStyle = bg; g.fillRect(0, 0, 1024, 500);
+g.fillStyle = 'rgba(255,255,255,.45)'; for (let y = 10, r = 0; y < 520; y += 46, r++) for (let x = r % 2 ? 29 : 0; x < 1040; x += 58) { g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); }
+const put = (t, s, x, y, w, angle = 0, mood = 'normal') => { const it = themes[t].items[s - 1]; g.save(); g.filter = 'drop-shadow(0 9px 6px rgba(110,60,30,.28))'; drawItem(g, themes[t], s, x, y, { angle, scale: w / it.w, mood }); g.restore(); };
+put('tteok', 10, 128, 398, 226, -.05, 'happy'); put('tteok', 7, 128, 236, 184, -.12, 'happy'); put('tteok', 6, 300, 432, 142, .05); put('tteok', 3, 262, 316, 104, .2); put('tteok', 2, 66, 118, 72, -.2, 'happy'); put('tteok', 1, 206, 126, 50);
+put('bread', 10, 894, 392, 236, .04, 'happy'); put('bread', 7, 916, 176, 168, .1, 'happy'); put('bread', 6, 722, 438, 142, -.05); put('bread', 4, 758, 318, 112, -.2, 'happy'); put('bread', 2, 806, 92, 66, .2); put('bread', 3, 980, 58, 74, .25);
+g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+const word = (s, y, size, color) => { g.font = `${size}px Jua`; g.save(); g.shadowColor = 'rgba(140,85,45,.35)'; g.shadowOffsetY = 10; g.strokeStyle = '#fff'; g.lineWidth = 20; g.strokeText(s, 512, y); g.restore(); g.fillStyle = color; g.fillText(s, 512, y); };
+word('이게머지?', 190, 94, '#5b3d2e'); word('빵떡이지!', 292, 94, '#e2603a');
+window.done = true;
+</script>

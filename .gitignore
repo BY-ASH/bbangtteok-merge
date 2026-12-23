@@ -17,3 +17,8 @@ Desktop.ini
 # 편집기
 .vscode/
 .idea/
+
+# 앱 서명 키 (절대 올리지 않기)
+*.keystore
+*.jks
+signing-key-info.txt

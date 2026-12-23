@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style><canvas id="c" width="1700" height="1640"></canvas><script src="items.js"></script><script src="lib.js"></script><script>
+sprites().then(()=>{ const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fdf6ec'; g.fillRect(0,0,1700,1640);
+ [['떡','#e4f1d6','#d3e8c1'],['빵','#ffe5dc','#ffd3c6']].forEach(([t,f,f2],k)=>{ const Y=20+k*810; const G=g.createLinearGradient(0,Y,0,Y+790); G.addColorStop(0,f); G.addColorStop(1,f2); rr(g,20,Y,1660,790,40,G); txt(g,t+' 버전',60,Y+48,34,'#5b3d2e','left');
+ for(let i=0;i<10;i++){ const it=ITEMS[k*10+i], x=190+(i%5)*330, base=Y+345+Math.floor(i/5)*370; const m=Math.min(270/it.img.width,235/it.img.height), w=it.img.width*m, h=it.img.height*m; shadow(g,x,base-3,w); g.drawImage(it.img,x-w/2,base-h,w,h); txt(g,`${i+1}단계 ${it.name}`,x,base+38,23); } }); });
+</script>

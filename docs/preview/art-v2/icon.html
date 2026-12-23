@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}</style><canvas id="c" width="1024" height="1024" style="width:512px;height:512px"></canvas>
+<script type="module">
+// 앱 아이콘: 식빵과 찹쌀떡이 나란히. 둥근 모양으로 잘려도 얼굴이 남게 가운데 80% 안에 그려요.
+import { themes } from '../../../../bbangtteok-merge/src/themes/index.js';
+import { loadSprites, drawItem } from '../../../../bbangtteok-merge/src/sprites.js';
+for (const t of Object.values(themes)) t.art = '../../../../bbangtteok-merge/' + t.art;
+await loadSprites(themes);
+const g = document.getElementById('c').getContext('2d'); g.scale(2, 2);
+const bg = g.createLinearGradient(0, 0, 0, 512); bg.addColorStop(0, '#ffd9a0'); bg.addColorStop(1, '#ff9f7a'); g.fillStyle = bg; g.fillRect(0, 0, 512, 512);
+g.fillStyle = 'rgba(255,255,255,.2)'; for (let y = 0, r = 0; y < 560; y += 58, r++) for (let x = r % 2 ? 36 : 0; x < 560; x += 72) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
+const put = (t, s, x, y, w, angle, mood) => { const it = themes[t].items[s - 1], k = w / it.w;
+  g.save(); g.filter = 'drop-shadow(0 7px 5px rgba(120,55,25,.35))'; drawItem(g, themes[t], s, x, y, { angle, scale: k, mood }); g.restore(); };
+put('bread', 8, 318, 212, 262, 0.1, 'happy'); put('tteok', 6, 186, 350, 226, -0.08, 'normal');
+</script>
