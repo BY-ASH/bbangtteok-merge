@@ -23,8 +23,9 @@ test('멈추고 잇기', () => {
   resume(a); tick(a, 5); assert.ok(a.world.items[0].body.position.y > y);
 });
 test('점수', () => assert.deepEqual([mergeScore(1, 1), mergeScore(1, 2), mergeScore(9, 1), mergeScore(10, 1), mergeScore(10, 9)], [3, 4, 55, 100, 300]));
-test('폭만큼 안쪽으로 겨눈다', () => { const a = g(); a.current = 5; aim(a, -999); assert.equal(a.aimX, 110); aim(a, 9999); assert.equal(a.aimX, 430); });
-test('다음 것이 넓어도 벽을 넘지 않는다', () => { const a = g(); aim(a, 0); a.next = 5; drop(a); assert.equal(a.current, 5); assert.equal(a.aimX, 110); });
+const half5 = themes.tteok.items[4].w / 2;
+test('폭만큼 안쪽으로 겨눈다', () => { const a = g(); a.current = 5; aim(a, -999); assert.equal(a.aimX, 40 + half5); aim(a, 9999); assert.equal(a.aimX, 500 - half5); });
+test('다음 것이 넓어도 벽을 넘지 않는다', () => { const a = g(); aim(a, 0); a.next = 5; drop(a); assert.equal(a.current, 5); assert.equal(a.aimX, 40 + half5); });
 test('0.5초에 하나', () => { const a = g(); assert.equal(drop(a), true); assert.equal(drop(a), false); tick(a, 31); assert.equal(drop(a), true); });
 test('연속', () => {
   const a = g(), pair = x => { addItem(a.world, 1, x, 837); addItem(a.world, 1, x + 34, 837); };

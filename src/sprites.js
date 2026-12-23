@@ -1,6 +1,7 @@
 // 떡·빵 그림 불러오기와 그리기
 import { ART } from './art.js';
 
+
 const images = {};
 
 function loadOne(src) {
@@ -25,7 +26,7 @@ export async function loadSprites(themes, version) {
 }
 
 export function drawSprite(ctx, theme, stage, x, y, angle = 0, scale = 1) {
-  const { rect: [sx, sy, sw, sh] } = theme.items[stage - 1], w = sw / ART.quality * scale, h = sh / ART.quality * scale;
+  const { rect: [sx, sy, sw, sh] } = theme.items[stage - 1], k = scale * theme.scale / ART.quality, w = sw * k, h = sh * k;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);

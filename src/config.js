@@ -2,7 +2,8 @@
 export const config = {
   view: { w: 540, h: 960, maxH: 1200 },
   bowl: { left: 40, right: 500, floor: 855, line: 215 },
-  dropY: 150,
+  itemScale: { tteok: 1.35, bread: 1.22 }, // 떡·빵 크기 배율. 키우면 그릇이 빨리 차서 어려워져요
+  dropY: 156,
   gravity: 1.6,
   step: 1 / 60,
   maxDt: 0.1,           // 한 번에 흐를 수 있는 가장 긴 시간(초)
@@ -18,7 +19,7 @@ export const config = {
   growMaxStage: 7,
   celebrateFrom: 6,
   blinkHz: 2,
-  gauge: [30, 45, 60, 75], // 스킬 게이지에 필요한 합치기 횟수(쓸 때마다 다음 칸)
+  gauge: [30, 40, 50, 60], // 스킬 게이지에 필요한 합치기 횟수(쓸 때마다 다음 칸)
   tapSlack: 14,         // 살짝 빗나간 누름을 봐주는 거리
   shakeTime: 1.5,
   shake: { beat: 0.15, speed: 7, lift: 5 }, // 방향을 바꾸는 간격(초), 옆으로 미는 힘, 띄우는 힘

@@ -12,13 +12,13 @@ const fill = a => { for (let i = 0; i < 99; i++) onMerge(a); };
 const stages = a => a.world.items.map(i => i.stage).sort((p, q) => p - q);
 
 test('시작 카드는 5개 중 하나', () => assert.deepEqual([0, .2, .4, .6, .8].map(v => createGame(themes.tteok, () => v).skills.card), SKILLS.map(s => s.id)));
-test('게이지 30→45→60→75→75, 넘치지 않음', () => {
+test('게이지 30→40→50→60→60, 넘치지 않음', () => {
   const a = g(), seen = [];
   for (let k = 0; k < 5; k++) {
     seen.push(gaugeNeed(a.skills)); fill(a); assert.equal(a.skills.gauge, seen[k]); assert.equal(gaugeReady(a.skills), true);
     openGauge(a); chooseSkill(a, 'pick'); pickSkillStage(a, 3); assert.equal(a.skills.gauge, 0);
   }
-  assert.deepEqual(seen, [30, 45, 60, 75, 75]); assert.equal(a.current, 3); assert.equal(a.next, 3); assert.equal(a.skills.card, 'pick');
+  assert.deepEqual(seen, [30, 40, 50, 60, 60]); assert.equal(a.current, 3); assert.equal(a.next, 3); assert.equal(a.skills.card, 'pick');
 });
 test('덜 찼으면 열리지 않는다', () => { const a = g(); onMerge(a); openGauge(a); assert.equal(a.phase, 'play'); });
 test('저절로 합쳐지면 게이지가 1칸', () => { const a = g(); addItem(a.world, 1, 100, 837); addItem(a.world, 1, 134, 837); tick(a, 3); assert.equal(a.skills.gauge, 1); });
@@ -60,10 +60,10 @@ test('흔들흔들: 움직이지만 그릇 밖으로 안 나감', () => {
 });
 test('흔들흔들: 가득 찼을 때 흔들어도 그 때문에 끝나지 않고 밖으로 안 튄다', () => {
   const a = withCard('shake'); let n = 0;
-  for (let row = 0; row < 8; row++) for (let col = 0; col < 5; col++) addItem(a.world, [3, 4, 6][n++ % 3], 90 + col * 92, 800 - row * 66);
+  for (let row = 0; row < 6; row++) for (let col = 0; col < 4; col++) addItem(a.world, [3, 4, 6][n++ % 3], 100 + col * 115, 790 - row * 85);
   a.skills.card = null; for (let i = 0; i < 120; i++) { a.phase = 'play'; for (const it of a.world.items) it.over = 0; tick(a, 1); }
   a.skills.card = 'shake'; openCard(a);
-  for (let i = 0; i < 88; i++) { tick(a, 1); assert.equal(a.phase, 'play'); for (const { body: { bounds: b } } of a.world.items) assert.ok(b.min.x > 25 && b.max.x < 515 && b.max.y < 870 && b.min.y > 0); }
+  for (let i = 0; i < 88; i++) { tick(a, 1); assert.equal(a.phase, 'play'); for (const { body: { bounds: b } } of a.world.items) assert.ok(b.min.x > 37 && b.max.x < 503 && b.max.y < 858 && b.min.y > 0); }
 });
 test('스킬을 쓰면 2초를 다시 센다, 끝난 뒤엔 못 씀', () => {
   const a = withCard('pick'); const it = blockAboveLine(a); it.touched = true; tick(a, 100); assert.ok(it.over > 1); openCard(a); pickSkillStage(a, 1); assert.equal(it.over, 0);
