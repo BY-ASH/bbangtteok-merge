@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><pre id="out"></pre><script src="items.js"></script><script src="lib.js"></script><script>
+// 승인된 그림을 게임용 파일로: 테마마다 그림 한 장(webp) + 그림에서 딴 윤곽
+const HI={garaetteok:'hi1',baram:'hi1',ssuk:'hi1',baekseolgi:'hi2',siru:'hi2',baguette:'hi2',toast:'hi3',melon:'hi3',cake:'hi3'}, C5=['croissant','danpat'];
+const Q=2.5, PAD=6, round=v=>Math.round(v*100)/100;
+(async()=>{ const names=['atlasA','atlasB','atlasC','mad','hi1','hi2','hi3'], im={}; for(const n of names) im[n]=await load(n+'.png');
+ const res={}; for(const [key,from] of [['tteok',0],['bread',10]]){ const list=[], AW=1400; let X=0,Y=0,row=0;
+  for(let i=from;i<from+10;i++){ const it=ITEMS[i], hi=HI[it.id], S=hi?750:500, src=im[hi||(it.id==='madeleine'?'mad':C5.includes(it.id)?'atlasC':i<10?'atlasA':'atlasB')];
+   const c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(src,-(i%5)*S,-Math.floor(i/5)*S); const d=x.getImageData(0,0,S,S).data, L=[],R=[]; let x0=S,x1=0,y0=S,y1=0;
+   for(let y=0;y<S;y++){ let l=-1,r=-1; for(let q=0;q<S;q++) if(d[(y*S+q)*4+3]>127){ if(l<0)l=q; r=q; } L[y]=l;R[y]=r+1; if(l>=0){ x0=Math.min(x0,l);x1=Math.max(x1,r+1);y0=Math.min(y0,y);y1=y+1; } }
+   const k=it.w/(x1-x0), w=it.w, h=(y1-y0)*k, N=40, left=[],right=[], sym=it.id!=='garaetteok';
+   for(let j=0;j<=N;j++){ const u=(1-Math.cos(Math.PI*j/N))/2, y=Math.min(y1-1,y0+Math.floor(u*(y1-y0))), yy=round((u-.5)*h); let l=(L[y]-x0)*k-w/2, r=(R[y]-x0)*k-w/2; if(sym){ r=(r-l)/2; l=-r; } left.push([round(l),yy]); right.push([round(r),yy]); }
+   const sw=Math.round(w*Q), sh=Math.round(h*Q), p=PAD*Q, s=document.createElement('canvas'); s.width=sw; s.height=sh; const g=s.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(c,x0,y0,x1-x0,y1-y0,0,0,sw,sh);
+   const W=sw+2*p,H2=sh+2*p; if(X+W>AW){X=0;Y+=row+2;row=0;} list.push({face:[round((it.face[0]-.5)*w),round((it.face[1]-.5)*h),round(it.face[2]*w)],s,X,Y,W,H:H2,p,w,h:round(h),outline:[...right,...left.reverse()]}); X+=W+2; row=Math.max(row,H2); }
+  const a=document.createElement('canvas'); a.width=AW; a.height=Math.ceil(Y+row); const g=a.getContext('2d'); g.shadowColor='rgba(96,54,28,.5)'; g.shadowBlur=9; for(const t of list) g.drawImage(t.s,t.X+t.p,t.Y+t.p);
+  res[key]={size:[a.width,a.height],webp:a.toDataURL('image/webp',.88),items:list.map(t=>({rect:[t.X,t.Y,t.W,t.H],w:t.w,h:t.h,face:t.face,outline:t.outline}))}; }
+ out.textContent='@@'+btoa(JSON.stringify(res))+'@@'; })().catch(e=>out.textContent='ERR '+e.stack);
+</script>

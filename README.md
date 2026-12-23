@@ -49,3 +49,14 @@ npm test      # 자동 검사
 - [주아체](https://fonts.google.com/specimen/Jua) — SIL Open Font License 1.1 (`assets/fonts/`)
 
 [개인정보 안내](https://ansh925-hub.github.io/bbangtteok-merge/privacy.html)
+
+## 기획과 출시 자료
+
+| 어디 | 무엇 |
+|---|---|
+| `docs/superpowers/specs/` | 기획서 |
+| `docs/superpowers/plans/`, `progress.md` | 작업 계획과 진행 기록 |
+| `docs/preview/art-v2/` | 떡·빵 그림과 아이콘 원본 |
+| `store/` | 스토어 글, 그림, 앱으로 내는 순서 |
+
+앱 서명 키와 비밀번호는 저장소에 넣지 않아요.

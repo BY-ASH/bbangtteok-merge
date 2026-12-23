@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style><canvas id="c" width="1700" height="1500"></canvas><script src="items.js"></script><script src="pile.js"></script><script src="lib.js"></script><script>
+const H={tteok:[36,46,48,60,42,92,96,116,148,176],bread:[32,46,56,64,46,96,124,132,136,176]};
+sprites().then(()=>{ const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,1700,1500); const Z=1.5;
+ [['tteok','#e9f3dc','#f8ecd4','#dcb06f','#b98444','#fffaee'],['bread','#ffe3dc','#fff0d2','#e8bb80','#bd8246','#fffaf1']].forEach(([k,a,b,r,rd,ins],n)=>{ const o=n*10; const im=(s,x,y,t,q=1)=>{ const it=ITEMS[o+s-1]; const w=it.w*q,h=H[k][s-1]*q; g.save(); g.translate(x,y); g.rotate(t); g.drawImage(it.img,-w/2,-h/2,w,h); g.restore(); };
+ g.save(); g.translate(20+n*850,30); g.scale(Z,Z); g.beginPath(); g.roundRect(0,0,540,960,36); g.clip(); const G=g.createLinearGradient(0,0,0,960); G.addColorStop(0,a); G.addColorStop(1,b); g.fillStyle=G; g.fillRect(0,0,540,960);
+ rr(g,24,20,222,88,24,'rgba(255,255,255,.88)'); txt(g,'점수',44,44,17,'#8a6d58','left'); txt(g,'3,940',44,78,32,'#5b3d2e','left'); rr(g,256,20,186,88,24,'rgba(255,255,255,.88)'); txt(g,'다음',272,44,17,'#8a6d58','left'); im(3,380,66,0,1.1); rr(g,452,32,64,64,18,'rgba(255,255,255,.88)'); txt(g,'☰',484,65,28);
+ rr(g,18,206,504,680,34,rd); rr(g,26,206,488,670,28,r); rr(g,40,196,460,659,6,ins); const I=g.createLinearGradient(40,0,500,0); I.addColorStop(0,'rgba(120,70,30,.13)'); I.addColorStop(.06,'rgba(120,70,30,0)'); I.addColorStop(.94,'rgba(120,70,30,0)'); I.addColorStop(1,'rgba(120,70,30,.13)'); g.fillStyle=I; g.fillRect(40,196,460,659);
+ g.strokeStyle='#ef8b74'; g.lineWidth=4; g.setLineDash([12,9]); g.beginPath(); g.moveTo(44,215); g.lineTo(496,215); g.stroke(); g.setLineDash([]);
+ g.shadowColor='rgba(80,45,20,.3)'; g.shadowBlur=9; g.shadowOffsetY=5; for(const [s,x,y,t] of PILE[k]) im(s,x,y,t); im(4,300,150,0); g.shadowColor='transparent';
+ rr(g,20,898,180,50,18,'#ffd77a'); txt(g,'쏙 빼기',110,924,20); rr(g,212,898,308,50,18,'#fff'); txt(g,'스킬 18/30',366,924,20); g.restore(); }); });
+</script>
