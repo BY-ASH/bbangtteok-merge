@@ -1,0 +1,7 @@
+{
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --import ./tests/setup.mjs --test"
+  }
+}
