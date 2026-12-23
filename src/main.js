@@ -1,4 +1,5 @@
 // 모두 이어 주는 곳: 화면 맞춤, 손가락, 저장, 소리, 한 장씩 그리기
+import './compat.js';
 import { config } from './config.js';
 import { themes } from './themes/index.js';
 import { createGame, aim, drop, update, pause, resume } from './game.js';
@@ -9,7 +10,8 @@ import { createInput } from './input.js';
 import { createSound } from './sound.js';
 import { createFx, watch, stepFx, confetti } from './fx.js';
 import { createUi } from './ui.js';
-import { drawGame, drawTitle } from './render/board.js';
+import { drawGame, drawTitle, forgetScene } from './render/board.js';
+import { makeFaces } from './render/faces.js';
 import * as storage from './storage.js';
 
 const SAVE_EVERY = 2, OVER_WAIT = 1; // 하던 판을 저장하는 간격, 끝난 뒤 창이 뜰 때까지(초)
@@ -23,7 +25,7 @@ try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch 
 
 const app = {
   themes, titleTheme: themes.bread, screen: 'title', game: createGame(themes.tteok), saved: storage.loadGame(store, themes),
-  view: null, fx: createFx(), best: 0, visit: 0, muted: storage.loadMuted(store), seen: storage.loadSeen(store),
+  view: null, fx: createFx(), best: 0, visit: 0, shownAt: -1e9, leaving: false, muted: storage.loadMuted(store), seen: storage.loadSeen(store),
   overLeft: 0, overReady: false, newBest: false, ended: false, calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 const sound = createSound(audio, app.muted), input = createInput(app);
@@ -42,6 +44,8 @@ function keepRecord({ theme, score, topStage }) {
   storage.saveBest(store, theme.id, score);
   storage.saveTop(store, theme.id, topStage);
 }
+// 처음 화면이 뜨자마자 따라 눌린 손가락은 무시해요.
+const tooSoon = () => performance.now() - app.shownAt < 350;
 function vibrate(ms) {
   if (!app.muted) try { navigator.vibrate?.(ms); } catch { /* 괜찮아요 */ }
 }
@@ -54,11 +58,13 @@ const ui = createUi({
   top: id => Math.max(storage.loadTop(store, id), app.screen === 'game' && app.game.theme.id === id ? app.game.topStage : 0),
   tap: () => sound.play([{ name: 'tap' }]),
   play(theme) {
+    if (tooSoon()) return;
     if (app.saved) keepRecord(app.saved);
     storage.clearGame(store);
     begin(createGame(theme));
   },
   resumeSaved() {
+    if (tooSoon()) return;
     begin(app.saved);
     resume(app.game);
   },
@@ -91,6 +97,7 @@ function showTitle() {
   app.titleTheme = game.theme;
   app.screen = 'title';
   app.visit++;
+  app.shownAt = performance.now();
   input.cancel();
   ui.quiet();
 }
@@ -100,6 +107,7 @@ function enterHistory() {
   if (!history.state?.playing) history.pushState({ playing: true }, '');
 }
 function leaveHistory() {
+  if (app.leaving) return; // 빠르게 두 번 눌러도 한 번만
   if (history.state?.playing) { app.leaving = true; history.back(); } else showTitle();
 }
 addEventListener('popstate', () => {
@@ -124,7 +132,9 @@ function resize() {
   place('coach', 270, view.bowlDy + 400);
   place('banner', 270, view.bowlDy + 292);
   place('say', 270, view.bowlDy + 380);
-  const sideways = w > h && h < 480 && matchMedia('(pointer: coarse)').matches;
+  // 화면을 둘로 나눠 쓸 때는 휴대폰이 서 있어도 가로로 넓을 수 있어요.
+  const lying = screen.orientation ? screen.orientation.type.startsWith('landscape') : true;
+  const sideways = lying && w > h && h < 480 && matchMedia('(pointer: coarse)').matches;
   $('rotate').hidden = !sideways;
   if (sideways) { input.cancel(); pause(app.game); }
 }
@@ -145,6 +155,12 @@ document.addEventListener('click', e => { if (input.holding) { e.stopPropagation
 document.addEventListener('pointerup', () => sound.wake(), true);
 for (const name of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(name, e => e.preventDefault());
 
+// 뒤에 있는 동안 휴대폰이 그림을 지웠을 수 있어서, 돌아오면 다시 그려요.
+function repaint() {
+  still = '';
+  forgetScene();
+  makeFaces();
+}
 function leave() {
   input.cancel();
   if (app.screen === 'game') {
@@ -153,7 +169,9 @@ function leave() {
   }
   sound.sleep();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else repaint(); });
+addEventListener('pageshow', repaint);
+canvas.addEventListener('contextrestored', repaint);
 addEventListener('pagehide', leave);
 addEventListener('resize', resize);
 
@@ -200,20 +218,24 @@ function play(dt) {
   game.sounds.length = 0;
 }
 
-let last = 0;
+let last = 0, titleDrawn = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(config.maxDt, (now - last) / 1000);
   last = now;
   if (app.screen === 'title') {
     ui.sync();
+    // 처음 화면은 1초에 30장이면 충분해요. 움직임 줄이기를 켠 휴대폰에서는 한 번만 그려요.
+    if (app.calm ? still === 'title' : now - titleDrawn < 30) return;
+    still = 'title';
+    titleDrawn = now;
     drawTitle(ctx, canvas, app, app.calm ? 0 : now);
     return;
   }
   play(dt);
   ui.sync();
-  // 멈춘 동안에는 달라진 것이 있을 때만 그려서 배터리를 아껴요.
-  const key = app.game.phase === 'pause' ? 'pause' : '';
+  // 창이 떠 있는 동안에는 달라진 것이 있을 때만 그려서 배터리를 아껴요.
+  const { phase } = app.game, key = ['pause', 'choose', 'pickItem'].includes(phase) || (app.overReady && !app.game.effects.length && !app.fx.bits.length) ? phase : '';
   if (key && key === still) return;
   still = key;
   drawGame(ctx, canvas, app, now);
@@ -244,7 +266,7 @@ if ('serviceWorker' in navigator && (!['localhost', '127.0.0.1'].includes(locati
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadOld && app.visit === 0 && app.screen === 'title') location.reload(); });
   navigator.serviceWorker.register('./sw.js').catch(() => { /* 저장을 못 해도 게임은 돼요 */ });
 }
-if (history.state?.playing) history.replaceState(null, '');
+if (history.state?.playing) history.back(); // 하던 중에 다시 열렸으면 뒤로 가기 기록을 처음 화면으로 맞춰요
 ui.menuIcon();
 resize();
 load();

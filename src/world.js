@@ -2,7 +2,7 @@
 import { config } from './config.js';
 
 const { Engine, Bodies, Body, Composite, Vertices } = globalThis.Matter;
-const LAST = 10;
+const LAST = 10, SLACK = 2.5; // SLACK: 쉬고 있는 것은 원래 이만큼 살짝 겹쳐 있어요
 
 export function createWorld(theme) {
   const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
@@ -39,10 +39,22 @@ export function itemPose({ body, center }) {
   return { x: body.position.x - center.x * c + center.y * s, y: body.position.y - center.x * s - center.y * c, angle: body.angle };
 }
 
-// 벽이나 바닥 밖으로 나간 만큼 안으로 옮겨요.
-export function keepInside({ body }) {
-  const { left, right, floor } = config.bowl, { min, max } = body.bounds;
-  const dx = Math.max(0, left - min.x) - Math.max(0, max.x - right), dy = -Math.max(0, max.y - floor);
+// 실제 테두리. body.bounds에는 움직이는 빠르기만큼 여유가 붙어 있어서 쓰지 않아요.
+export function edges({ body }) {
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+  for (const { x, y } of body.vertices) {
+    if (x < left) left = x;
+    if (x > right) right = x;
+    if (y < top) top = y;
+    if (y > bottom) bottom = y;
+  }
+  return { left, right, top, bottom };
+}
+
+// 벽이나 바닥 밖으로 slack보다 더 나갔으면 안으로 옮겨요.
+export function keepInside(item, slack = 0) {
+  const { left, right, floor } = config.bowl, { body } = item, at = edges(item);
+  const dx = Math.max(0, left - at.left - slack) - Math.max(0, at.right - right - slack), dy = -Math.max(0, at.bottom - floor - slack);
   if (dx || dy) Body.setPosition(body, { x: body.position.x + dx, y: body.position.y + dy });
 }
 
@@ -53,7 +65,10 @@ function touch(item) {
 
 export function stepWorld(world) {
   Engine.update(world.engine, config.step * 1000);
-  for (const item of world.items) item.age += config.step;
+  for (const item of world.items) {
+    item.age += config.step;
+    keepInside(item, SLACK);
+  }
   const same = [];
   for (const pair of world.engine.pairs.list) {
     if (!pair.isActive) continue;

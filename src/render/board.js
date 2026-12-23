@@ -36,6 +36,7 @@ function card(ctx, x, y, w, h) {
 }
 
 let scene = null, sceneKey = '';
+export const forgetScene = () => { sceneKey = ''; };
 function drawScene(ctx, canvas, theme, view, withBowl) {
   const key = [theme.id, canvas.width, canvas.height, view.scale, view.bowlDy, withBowl].join();
   if (key !== sceneKey) {

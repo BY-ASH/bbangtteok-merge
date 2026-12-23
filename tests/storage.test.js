@@ -50,3 +50,11 @@ test('깨진 판은 새 판으로', () => {
   for (const b of bad) assert.equal(loadGame({ getItem: () => JSON.stringify({ ...good, ...b }) }, themes), null, JSON.stringify(b));
   for (const s of ['', '{', 'null', '[]', '5']) assert.equal(loadGame({ getItem: () => s }, themes), null);
 });
+test('벽을 살짝 파고든 순간에 저장돼도 판을 잃지 않는다', () => {
+  const m = memory(), a = createGame(themes.tteok); addItem(a.world, 2, 528, 877); saveGame(m, a); const b = loadGame(m, themes); assert.ok(b);
+  const r = b.world.items[0].body.bounds; assert.ok(r.max.x < 501 && r.max.y < 856);
+});
+test('껐다 켜도 넘칠 때까지 남은 시간이 처음으로 돌아가지 않는다', () => {
+  const m = memory(), a = createGame(themes.tteok); addItem(a.world, 3, 200, 800).over = 1.2; saveGame(m, a); assert.equal(loadGame(m, themes).world.items[0].over, 1.2);
+  a.world.items[0].over = 1.95; saveGame(m, a); assert.equal(loadGame(m, themes).world.items[0].over, 1.5); // 다시 켠 뒤 손쓸 틈은 줘요
+});

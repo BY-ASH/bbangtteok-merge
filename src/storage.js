@@ -37,13 +37,15 @@ export function saveGame(store, game) {
   const { theme, score, topStage, current, next, dealt, skills: { card, gauge, uses } } = game;
   const items = game.world.items.map(item => {
     const { x, y, angle } = itemPose(item);
-    return [item.stage, x, y, angle, item.touched ? 1 : 0];
+    return [item.stage, x, y, angle, item.touched ? 1 : 0, item.over];
   });
   write(store, GAME, JSON.stringify({ v: FORMAT, theme: theme.id, score, topStage, current, next, dealt, card, gauge, uses, items }));
 }
 
+// 벽을 잠깐 파고든 것은 불러올 때 안으로 옮기니까 넉넉하게 봐줘요.
+const FAR = 120, GRACE = 0.5; // GRACE: 다시 켰을 때 적어도 이만큼(초)은 손쓸 틈을 줘요
 const goodItem = i => Array.isArray(i) && whole(i[0], 1, 10) && i.slice(1, 4).every(Number.isFinite)
-  && i[1] > config.bowl.left - 20 && i[1] < config.bowl.right + 20 && i[2] > -200 && i[2] < config.bowl.floor + 20;
+  && i[1] > config.bowl.left - FAR && i[1] < config.bowl.right + FAR && i[2] > -200 && i[2] < config.bowl.floor + FAR;
 
 export function loadGame(store, themes) {
   let d;
@@ -57,9 +59,10 @@ export function loadGame(store, themes) {
   const game = createGame(themes[d.theme]);
   for (const key of ['score', 'topStage', 'current', 'next', 'dealt']) game[key] = d[key];
   Object.assign(game.skills, { card: d.card, gauge: d.gauge, uses: d.uses });
-  for (const [stage, x, y, angle, touched] of d.items) {
+  for (const [stage, x, y, angle, touched, over] of d.items) {
     const item = addItem(game.world, stage, x, y, angle);
     item.touched = touched === 1;
+    item.over = Number.isFinite(over) ? Math.max(0, Math.min(over, config.overTime - GRACE)) : 0;
     keepInside(item);
   }
   aim(game, game.aimX);

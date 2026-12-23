@@ -1,6 +1,6 @@
 :root { --ink: #5b3d2e; --soft: #a07f68; --paper: #fffaf1; --main: #ff8a5c; --main-deep: #d9633a; --edge: #e3c9a8; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #f8ecd4; overscroll-behavior: none; }
+html, body { touch-action: manipulation; margin: 0; height: 100%; overflow: hidden; background: #f8ecd4; overscroll-behavior: none; }
 body { font-family: 'Jua', system-ui, sans-serif; color: var(--ink); word-break: keep-all; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 h1, h2, h3, p, ol { margin: 0; padding: 0; font-weight: 400; }

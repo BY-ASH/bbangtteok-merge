@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { themes } from '../src/themes/index.js';
-import { addItem } from '../src/world.js';
+import { addItem, edges } from '../src/world.js';
 import { createGame } from '../src/game.js';
 import { SKILLS, gaugeNeed, gaugeReady, onMerge, openCard, openGauge, chooseSkill, pickSkillStage, targetSkill, cancelSkill } from '../src/skills.js';
 import { tick, blockAboveLine } from './helpers.mjs';
@@ -63,7 +63,7 @@ test('흔들흔들: 가득 찼을 때 흔들어도 그 때문에 끝나지 않�
   for (let row = 0; row < 6; row++) for (let col = 0; col < 4; col++) addItem(a.world, [3, 4, 6][n++ % 3], 100 + col * 115, 790 - row * 85);
   a.skills.card = null; for (let i = 0; i < 120; i++) { a.phase = 'play'; for (const it of a.world.items) it.over = 0; tick(a, 1); }
   a.skills.card = 'shake'; openCard(a);
-  for (let i = 0; i < 88; i++) { tick(a, 1); assert.equal(a.phase, 'play'); for (const { body: { bounds: b } } of a.world.items) assert.ok(b.min.x > 37 && b.max.x < 503 && b.max.y < 858 && b.min.y > 0); }
+  for (let i = 0; i < 88; i++) { tick(a, 1); assert.equal(a.phase, 'play'); for (const it of a.world.items) { const b = edges(it); assert.ok(b.left > 37 && b.right < 503 && b.bottom < 858 && b.top > 0); } }
 });
 test('스킬을 쓰면 2초를 다시 센다, 끝난 뒤엔 못 씀', () => {
   const a = withCard('pick'); const it = blockAboveLine(a); it.touched = true; tick(a, 100); assert.ok(it.over > 1); openCard(a); pickSkillStage(a, 1); assert.equal(it.over, 0);

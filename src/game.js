@@ -1,6 +1,6 @@
 // 떨어뜨리기, 점수, 연속, 끝나는 규칙. 화면은 몰라요.
 import { config } from './config.js';
-import { createWorld, addItem, stepWorld, keepInside } from './world.js';
+import { createWorld, addItem, stepWorld, edges } from './world.js';
 import { createSkills, onMerge, stepShake, ageNotice } from './skills.js';
 
 export function pickStage(rng, dealt = Infinity) {
@@ -57,6 +57,7 @@ export const dangerLeft = game => Math.max(0, 1 - longestOver(game) / config.ove
 
 export function update(game, dt) {
   ageNotice(game, Math.min(dt, config.maxDt));
+  if (game.phase === 'over') ageEffects(game, dt);
   if (game.phase !== 'play') return;
   game.acc += Math.min(dt, config.maxDt);
   while (game.acc >= config.step - 1e-9 && game.phase === 'play') {
@@ -65,12 +66,16 @@ export function update(game, dt) {
   }
 }
 
+function ageEffects(game, dt) {
+  for (const e of game.effects) e.age += dt;
+  game.effects = game.effects.filter(e => e.age < config.effectTime);
+}
+
 function stepGame(game, step) {
   game.cooldown = Math.max(0, game.cooldown - step);
   game.comboLeft = Math.max(0, game.comboLeft - step);
   if (game.comboLeft === 0) game.combo = 0;
-  for (const e of game.effects) e.age += step;
-  game.effects = game.effects.filter(e => e.age < config.effectTime);
+  ageEffects(game, step);
 
   const shaking = game.skills.shakeLeft > 0;
   stepShake(game, step);
@@ -87,9 +92,8 @@ function stepGame(game, step) {
     if (game.combo > 1) game.sounds.push({ name: 'combo' });
   }
 
-  if (shaking) game.world.items.forEach(keepInside); // 세게 흔들어도 테두리를 파고들지 않게
   for (const item of game.world.items) {
-    item.over = !shaking && item.touched && item.body.bounds.min.y < config.bowl.line ? item.over + step : 0;
+    item.over = !shaking && item.touched && edges(item).top < config.bowl.line ? item.over + step : 0;
     if (item.over >= config.overTime) game.phase = 'over';
   }
   if (game.phase === 'over') game.sounds.push({ name: 'over' });

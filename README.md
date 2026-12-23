@@ -30,6 +30,7 @@
 | `src/render/`, `src/ui.js`, `style.css` | 화면 그리기, 버튼과 창 |
 | `src/fx.js` | 부스러기, 통통 튀기, 표정 |
 | `src/main.js` | 모두 이어 주는 곳 |
+| `src/compat.js` | 오래된 휴대폰에 없는 기능 채우기 |
 
 설치할 것은 없어요. 내 컴퓨터에서 열려면 이 폴더에서 `python -m http.server 8001`을 실행하고 http://localhost:8001 을 열어요.
 

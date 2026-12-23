@@ -8,8 +8,8 @@ OUT = ROOT / 'assets' / 'fonts'
 OUT.mkdir(parents=True, exist_ok=True)
 
 chars = set()
-for p in list((ROOT / 'src').rglob('*.js')) + [ROOT / 'index.html']:
-    chars.update(p.read_text(encoding='utf-8'))
+for p in list((ROOT / 'src').rglob('*.js')) + [ROOT / 'index.html', ROOT / 'privacy.html']:
+    chars.update(re.sub(r'(^|\s)//\s.*', '', p.read_text(encoding='utf-8'), flags=re.M))  # 설명 글(주석)은 빼요
 chars = sorted(c for c in chars if c.strip() and ord(c) >= 33 and c not in '\ufeff')
 # 한글·기호는 폰트 파일로, 영문·숫자 기본 문자도 함께 넣어요
 print('글자 수', len(chars))
