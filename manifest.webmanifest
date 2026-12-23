@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "이게머지? 빵떡이지!",
+  "short_name": "빵떡머지",
+  "description": "같은 떡, 같은 빵을 붙여서 점점 크게 만드는 한 손 퍼즐",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8ecd4",
+  "theme_color": "#f8ecd4",
+  "categories": ["games"],
+  "icons": [
+    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

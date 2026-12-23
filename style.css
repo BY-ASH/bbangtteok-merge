@@ -37,6 +37,8 @@ h1 span { display: block; color: #e2603a; }
 .pictures canvas:nth-child(2) { z-index: 1; }
 .record { min-height: 2.7em; font-size: 14px; line-height: 1.35; color: #7d5e49; }
 
+#privacy { color: #7d5e49; font-size: 14px; padding: 12px; }
+
 /* 게임 화면 */
 #menu { position: fixed; width: 48px; height: 48px; min-height: 0; padding: 0; margin: -24px 0 0 -24px; border-radius: 50%; display: grid; place-items: center; }
 #bar { position: fixed; display: flex; gap: 10px; transform: translateY(-100%); }

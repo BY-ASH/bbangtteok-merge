@@ -238,6 +238,12 @@ function load() {
 }
 
 if (new URLSearchParams(location.search).has('debug')) window.__app = Object.assign(app, { update, drop, aim, sound, audio });
+// 인터넷 없이 열기. 새 판을 다 받았는데 아직 시작 전이면 바로 새 판으로 바꿔요.
+if ('serviceWorker' in navigator && (!['localhost', '127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('sw'))) {
+  const hadOld = navigator.serviceWorker.controller !== null;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadOld && app.visit === 0 && app.screen === 'title') location.reload(); });
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* 저장을 못 해도 게임은 돼요 */ });
+}
 if (history.state?.playing) history.replaceState(null, '');
 ui.menuIcon();
 resize();
