@@ -75,14 +75,14 @@ function stepGame(game, step) {
   const shaking = game.skills.shakeLeft > 0;
   stepShake(game, step);
 
-  for (const { stage, x, y } of stepWorld(game.world)) {
+  for (const { stage, x, y, from } of stepWorld(game.world)) {
     game.combo++;
     game.comboLeft = config.comboTime;
     const points = mergeScore(stage, game.combo);
     game.score += points;
     onMerge(game);
     game.topStage = Math.max(game.topStage, Math.min(10, stage + 1));
-    game.effects.push({ x, y, points, combo: game.combo, age: 0 });
+    game.effects.push({ x, y, points, combo: game.combo, stage: stage + 1, from, age: 0 });
     game.sounds.push({ name: 'merge', stage });
     if (game.combo > 1) game.sounds.push({ name: 'combo' });
   }

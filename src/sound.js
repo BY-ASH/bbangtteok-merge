@@ -2,7 +2,8 @@
 export const FILES = ['drop', 'merge', 'combo', 'over'];
 export const mergeRate = stage => 2 ** ((stage - 1) / 12);
 
-const SKILL = { pick: ['drop', 1.5], remove: ['drop', 0.75], grow: ['merge', 1.6], shake: ['drop', 0.6], clean: ['combo', 1.25] };
+// 다른 소리의 높낮이를 바꿔서 쓰는 소리
+const TUNED = { tap: ['drop', 1.9], ready: ['combo', 1.5], fanfare: ['combo', 0.8], pick: ['drop', 1.5], remove: ['drop', 0.75], grow: ['merge', 1.6], shake: ['drop', 0.6], clean: ['combo', 1.25] };
 const GAP = 0.06, VOLUME = 0.6; // 같은 소리 사이의 가장 짧은 간격(초), 크기
 
 export function createSound(audio, muted = false) {
@@ -46,7 +47,7 @@ export function createSound(audio, muted = false) {
     play(events) {
       if (!audio || muted || !awake) return;
       for (const { name, stage, id } of events) {
-        const [file, rate] = name === 'skill' ? SKILL[id] : [name, name === 'merge' ? mergeRate(stage) : 1];
+        const [file, rate] = TUNED[name === 'skill' ? id : name] ?? [name, name === 'merge' ? mergeRate(stage) : 1];
         try { start(file, rate); } catch { /* 괜찮아요 */ }
       }
     },

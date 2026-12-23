@@ -7,7 +7,7 @@ import { createInput } from '../src/input.js';
 import { openCard } from '../src/skills.js';
 import { tick } from './helpers.mjs';
 
-const setup = () => { const app = { game: createGame(themes.tteok, () => 0), again: 0, restart() { app.again++; } }; return [app, createInput(app)]; };
+const setup = () => { const app = { game: createGame(themes.tteok, () => 0) }; return [app, createInput(app)]; };
 const count = app => app.game.world.items.length;
 
 test('누르고 옮기고 떼면 떨어진다, 취소면 안 떨어진다', () => {
@@ -22,14 +22,12 @@ test('두 번째 손가락은 무시한다', () => {
   input.up(1, 210, 400); assert.equal(count(app), 1); assert.ok(Math.abs(app.game.world.items[0].body.position.x - 210) < 1);
 });
 test('마우스는 누르지 않아도 따라온다', () => { const [app, input] = setup(); input.move(1, 333, 400); assert.equal(app.game.aimX, 333); });
-test('끝나는 순간 손을 떼도 다시 시작하지 않는다, 끝나고 바로 누른 것도', () => {
-  const [app, input] = setup();
-  input.down(1, 270, 520); app.game.phase = 'over'; input.up(1, 270, 520, 5000); assert.equal(app.again, 0); assert.equal(count(app), 0);
-  app.overAt = 5000; input.down(1, 270, 520); input.up(1, 270, 520, 5300); assert.equal(app.again, 0);
-  input.down(1, 270, 520); input.up(1, 270, 520, 5700); assert.equal(app.again, 1);
-});
-test('이어 하려고 누른 것은 떨어뜨리지 않는다', () => {
-  const [app, input] = setup(); app.game.phase = 'pause'; input.down(1, 200, 400); assert.equal(app.game.phase, 'play'); input.up(1, 200, 400); assert.equal(count(app), 0);
+test('끝나는 순간 손을 떼거나, 멈췄거나, 끝난 뒤에는 아무 일 없다', () => {
+  for (const phase of ['over', 'pause', 'choose']) {
+    const [app, input] = setup();
+    input.down(1, 270, 520); app.game.phase = phase; input.up(1, 270, 520); assert.equal(count(app), 0);
+    input.down(1, 270, 520); input.up(1, 270, 520); assert.equal(count(app), 0); assert.equal(app.game.phase, phase);
+  }
 });
 test('고르는 중에는 누른 것이 골라지고, 떨어지지 않는다', () => {
   const [app, input] = setup(); addItem(app.game.world, 4, 270, 800); addItem(app.game.world, 6, 120, 800);

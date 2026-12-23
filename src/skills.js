@@ -56,7 +56,7 @@ function begin(game, source, id) {
   if (id === 'pick') game.phase = 'pickItem';
   else if (id === 'remove' || id === 'grow') game.phase = 'target';
   else if (id === 'clean') {
-    for (const item of items.filter(i => i.stage <= 2)) removeItem(game.world, item);
+    for (const item of items.filter(i => i.stage <= 2)) vanish(game, item);
     finish(game);
   } else {
     game.skills.shakeLeft = config.shakeTime;
@@ -76,6 +76,14 @@ function finish(game) {
   game.phase = 'play';
 }
 
+// 없애고, 그 자리에 보여 줄 연출을 남겨요.
+function vanish(game, item, up = 0) {
+  const pose = itemPose(item);
+  removeItem(game.world, item);
+  game.effects.push({ x: pose.x, y: pose.y, stage: item.stage + up, age: 0 });
+  return pose;
+}
+
 export function pickSkillStage(game, stage) {
   if (game.phase !== 'pickItem' || !(stage >= 1 && stage <= config.dropWeights.length)) return;
   game.current = game.next = stage;
@@ -87,11 +95,10 @@ export function targetSkill(game, item) {
   if (game.phase !== 'target' || !item) return;
   const grow = game.skills.active.id === 'grow';
   if (grow && item.stage > config.growMaxStage) return notice(game, `${config.growMaxStage}단계까지만 키울 수 있어요`);
-  const { x, y } = itemPose(item);
-  removeItem(game.world, item);
+  const { x, y } = vanish(game, item, grow ? 1 : 0);
   if (grow) {
     const big = addItem(game.world, item.stage + 1, x, y);
-    big.touched = true;
+    big.touched = big.made = true;
     keepInside(big);
     game.topStage = Math.max(game.topStage, big.stage);
   }

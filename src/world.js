@@ -22,7 +22,7 @@ export function addItem(world, stage, x, y, angle = 0) {
   const center = Vertices.centre(points), c = Math.cos(angle), s = Math.sin(angle);
   const body = Bodies.fromVertices(x + center.x * c - center.y * s, y + center.x * s + center.y * c, [points], { ...config.body });
   if (angle) Body.setAngle(body, angle);
-  const item = { id: world.nextId++, stage, body, center, touched: false, over: 0 };
+  const item = { id: world.nextId++, stage, body, center, touched: false, over: 0, age: 0, landed: null, made: false }; // age·landed·made는 그림에만 써요
   body.plugin.item = item;
   world.items.push(item);
   Composite.add(world.engine.world, body);
@@ -46,14 +46,20 @@ export function keepInside({ body }) {
   if (dx || dy) Body.setPosition(body, { x: body.position.x + dx, y: body.position.y + dy });
 }
 
+function touch(item) {
+  item.touched = true;
+  item.landed ??= item.age;
+}
+
 export function stepWorld(world) {
   Engine.update(world.engine, config.step * 1000);
+  for (const item of world.items) item.age += config.step;
   const same = [];
   for (const pair of world.engine.pairs.list) {
     if (!pair.isActive) continue;
     const a = pair.bodyA.plugin.item, b = pair.bodyB.plugin.item;
-    if (a) a.touched = true;
-    if (b) b.touched = true;
+    if (a) touch(a);
+    if (b) touch(b);
     if (a && b && a.stage === b.stage) {
       const p = a.body.position, q = b.body.position;
       same.push({ a, b, d: Math.hypot(p.x - q.x, p.y - q.y) });
@@ -69,10 +75,10 @@ export function stepWorld(world) {
     removeItem(world, b);
     if (a.stage < LAST) {
       const item = addItem(world, a.stage + 1, x, y);
-      item.touched = true;
+      item.touched = item.made = true;
       keepInside(item);
     }
-    merged.push({ stage: a.stage, x, y });
+    merged.push({ stage: a.stage, x, y, from: [p, q] });
   }
   return merged;
 }

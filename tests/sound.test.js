@@ -21,6 +21,7 @@ test('첫 누름 전에는 소리를 쌓지 않는다', async () => { const c = 
 test('단계가 높을수록 음이 높고, 스킬도 소리가 난다', async () => {
   const [c, s] = await ready(); s.play([{ name: 'merge', stage: 5 }]); c.currentTime = 1; s.play([{ name: 'skill', id: 'grow' }]);
   assert.equal(c.played[0][1], mergeRate(5)); assert.equal(c.played.length, 2);
+  for (const name of ['tap', 'ready', 'fanfare']) { c.currentTime += 1; s.play([{ name }]); } assert.equal(c.played.length, 5);
 });
 test('같은 소리가 한꺼번에 겹치지 않는다', async () => {
   const [c, s] = await ready(); s.play(Array.from({ length: 6 }, () => ({ name: 'merge', stage: 2 }))); assert.equal(c.played.length, 1);
