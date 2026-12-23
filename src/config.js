@@ -18,9 +18,11 @@ export const config = {
   growMaxStage: 7,
   celebrateFrom: 6,
   blinkHz: 2,
-  gauge: [30, 45, 60, 75],
-  tapSlack: 14,
+  gauge: [30, 45, 60, 75], // 스킬 게이지에 필요한 합치기 횟수(쓸 때마다 다음 칸)
+  tapSlack: 14,         // 살짝 빗나간 누름을 봐주는 거리
   shakeTime: 1.5,
+  shake: { beat: 0.15, speed: 7, lift: 5 }, // 방향을 바꾸는 간격(초), 옆으로 미는 힘, 띄우는 힘
+  noticeTime: 1.5,
   effectTime: 0.8,
   body: { friction: 0.4, restitution: 0.05, density: 0.001 },
 };

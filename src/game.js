@@ -1,6 +1,7 @@
 // 떨어뜨리기, 점수, 연속, 끝나는 규칙. 화면은 몰라요.
 import { config } from './config.js';
 import { createWorld, addItem, stepWorld } from './world.js';
+import { createSkills, onMerge, stepShake, ageNotice } from './skills.js';
 
 export function pickStage(rng, dealt = Infinity) {
   const weights = config.dropWeights.slice(0, dealt < config.easyDrops ? config.easyMaxStage : undefined);
@@ -24,6 +25,7 @@ export function createGame(theme, rng = Math.random) {
   };
   game.current = deal(game);
   game.next = deal(game);
+  game.skills = createSkills(rng);
   return game;
 }
 
@@ -54,6 +56,7 @@ export const inDanger = game => longestOver(game) > 0;
 export const dangerLeft = game => Math.max(0, 1 - longestOver(game) / config.overTime);
 
 export function update(game, dt) {
+  ageNotice(game, Math.min(dt, config.maxDt));
   if (game.phase !== 'play') return;
   game.acc += Math.min(dt, config.maxDt);
   while (game.acc >= config.step - 1e-9 && game.phase === 'play') {
@@ -69,11 +72,15 @@ function stepGame(game, step) {
   for (const e of game.effects) e.age += step;
   game.effects = game.effects.filter(e => e.age < config.effectTime);
 
+  const shaking = game.skills.shakeLeft > 0;
+  stepShake(game, step);
+
   for (const { stage, x, y } of stepWorld(game.world)) {
     game.combo++;
     game.comboLeft = config.comboTime;
     const points = mergeScore(stage, game.combo);
     game.score += points;
+    onMerge(game);
     game.topStage = Math.max(game.topStage, Math.min(10, stage + 1));
     game.effects.push({ x, y, points, combo: game.combo, age: 0 });
     game.sounds.push({ name: 'merge', stage });
@@ -81,7 +88,7 @@ function stepGame(game, step) {
   }
 
   for (const item of game.world.items) {
-    item.over = item.touched && item.body.bounds.min.y < config.bowl.line ? item.over + step : 0;
+    item.over = !shaking && item.touched && item.body.bounds.min.y < config.bowl.line ? item.over + step : 0;
     if (item.over >= config.overTime) game.phase = 'over';
   }
   if (game.phase === 'over') game.sounds.push({ name: 'over' });
