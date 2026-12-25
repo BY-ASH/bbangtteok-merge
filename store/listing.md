@@ -21,3 +21,20 @@
 | 대표 이미지 1024×500 | 시안 있음: `store/images/feature.png` |
 | 스크린샷 1080×1920 4장 | 시안 있음: `store/images/screenshot-1~4.png` (다시 만들기: `node store/images/make.mjs`) |
 | 데이터 보안 양식 | "수집·공유하는 데이터 없음"으로 적기 |
+
+
+## 콘솔에 입력할 값
+| 항목 | 값 |
+|---|---|
+| 개발자 이름 | PLAYASH |
+| 문의 이메일 | ansh925v@gmail.com |
+| 패키지 이름 | `com.bbangtteok.merge` (출시한 뒤에는 못 바꿔요) |
+| 웹 주소 | https://by-ash.github.io/bbangtteok-merge/ |
+| 개인정보 안내 주소 | https://by-ash.github.io/bbangtteok-merge/privacy.html |
+| 무료/유료 | 무료 |
+| 광고 포함 | 아니요 |
+| 인앱 구매 | 없음 |
+| 데이터 보안 | 수집·공유하는 데이터 없음 |
+| 로그인 필요 | 없음 (검토자용 계정 필요 없음) |
+
+대상 연령과 콘텐츠 등급은 콘솔 설문에 사실대로 답해요. 대상에 13세 미만을 넣으면 가족 정책이 함께 적용되니 확인하고 고르세요.
