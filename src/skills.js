@@ -1,6 +1,6 @@
 // 시작 카드 1장, 합칠 때마다 차는 게이지, 특수 스킬 5개. 화면은 몰라요.
 import { config } from './config.js';
-import { addItem, removeItem, itemPose, keepInside } from './world.js';
+import { addItem, removeItem, itemPose, keepInside, edges } from './world.js';
 import { aim } from './game.js';
 
 const { Body } = globalThis.Matter;
@@ -115,13 +115,15 @@ export function stepShake(game, step) {
   if (skills.shakeLeft <= 0) return;
   const { beat, speed, lift } = config.shake;
   const now = Math.floor((config.shakeTime - skills.shakeLeft) / beat + 1e-6);
-  skills.shakeLeft = Math.max(0, skills.shakeLeft - step);
+  skills.shakeLeft -= step;
+  if (skills.shakeLeft < 1e-6) skills.shakeLeft = 0; // 계산 찌꺼기가 남으면 한 번 더 흔들려요
   if (now === skills.shakeBeat) return;
   skills.shakeBeat = now;
   const dir = now % 2 ? -1 : 1;
-  for (const { body, touched } of game.world.items) {
-    if (!touched) continue;
-    const up = now % 2 === 0 && body.bounds.min.y > config.bowl.line + 60 ? -lift * (0.6 + game.rng() * 0.8) : body.velocity.y;
+  for (const item of game.world.items) {
+    const { body } = item;
+    if (!item.touched) continue;
+    const up = now % 2 === 0 && edges(item).top > config.bowl.line + 60 ? -lift * (0.6 + game.rng() * 0.8) : body.velocity.y;
     Body.setVelocity(body, { x: dir * speed * (0.6 + game.rng() * 0.8), y: up });
   }
 }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { themes } from '../src/themes/index.js';
+import { createWorld, addItem } from '../src/world.js';
 
 for (const theme of Object.values(themes)) {
   test(theme.id + ': 그림 파일이 있고 가볍다', () => {
@@ -18,3 +19,11 @@ for (const theme of Object.values(themes)) {
     });
   });
 }
+test('다음 단계는 언제나 이전보다 눈에 띄게 크다', () => {
+  for (const theme of Object.values(themes)) {
+    const sizes = theme.items.map((_, i) => addItem(createWorld(theme), i + 1, 270, 400).body.area);
+    sizes.slice(1).forEach((s, i) => assert.ok(s > sizes[i] * 1.03, `${theme.items[i].name} ${Math.round(sizes[i])} → ${theme.items[i + 1].name} ${Math.round(s)}`));
+  }
+  const [croissant, baguette, bun, donut] = [4, 5, 6, 7].map(n => addItem(createWorld(themes.bread), n, 270, 400).body.area);
+  assert.ok(baguette > croissant * 1.12 && bun > baguette * 1.12 && donut > bun * 1.12);
+});

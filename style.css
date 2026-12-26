@@ -15,7 +15,9 @@ button svg { width: 24px; height: 24px; flex: none; }
 button small { display: block; font-size: 13px; opacity: .8; }
 .primary { background: var(--main); color: #4a1f0e; box-shadow: 0 4px 0 var(--main-deep); font-size: 20px; }
 .primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--main-deep); }
-.sure { background: #ffe08a !important; font-size: 15px; }
+.sure { position: relative; overflow: hidden; background: #ffe08a !important; font-size: 15px; }
+.sure::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: var(--main); transform-origin: left; animation: sure var(--sure, 6s) linear forwards; }
+@keyframes sure { to { transform: scaleX(0); } }
 canvas { flex: none; }
 
 /* 시작 화면 */
@@ -42,7 +44,7 @@ h1 span { display: block; color: #e2603a; }
 /* 게임 화면 */
 #menu { position: fixed; width: 48px; height: 48px; min-height: 0; padding: 0; margin: -24px 0 0 -24px; border-radius: 50%; display: grid; place-items: center; }
 #bar { position: fixed; display: flex; gap: 10px; transform: translateY(-100%); }
-#bar button { min-height: 48px; border-radius: 20px; }
+#bar button { min-height: 48px; border-radius: 20px; padding: 6px 8px; }
 #card { flex: 0 0 37%; display: flex; align-items: center; justify-content: center; gap: 6px; background: #ffd77a; box-shadow: 0 4px 0 #d9a63f; text-align: left; }
 #card small { font-size: 12px; }
 #card:disabled { opacity: .6; cursor: default; }
