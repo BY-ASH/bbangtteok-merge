@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { themes } from '../src/themes/index.js';
 import { addItem, edges } from '../src/world.js';
 import { createGame } from '../src/game.js';
-import { SKILLS, gaugeNeed, gaugeReady, onMerge, openCard, openGauge, chooseSkill, pickSkillStage, targetSkill, cancelSkill } from '../src/skills.js';
+import { SKILLS, gaugeNeed, gaugeReady, onMerge, openCard, openGauge, chooseSkill, pickSkillStage, targetSkill, cancelSkill, stepShake } from '../src/skills.js';
 import { tick, blockAboveLine } from './helpers.mjs';
 
 const g = () => createGame(themes.tteok, () => 0);
@@ -71,4 +71,16 @@ test('스킬을 쓰면 2초를 다시 센다, 끝난 뒤엔 못 씀', () => {
 });
 test('멈춘 동안에도 안내 글은 사라진다', () => {
   const a = withCard('clean'); openCard(a); assert.ok(a.skills.notice); a.phase = 'choose'; tick(a, 100); assert.equal(a.skills.notice, null);
+});
+test('흔들흔들: 정해진 시간 동안 딱 10번만 방향을 바꾼다', () => {
+  const a = withCard('shake'); addItem(a.world, 3, 270, 800); tick(a, 30); openCard(a);
+  const beats = new Set(); for (let i = 0; i < 120; i++) { tick(a, 1); if (a.skills.shakeBeat >= 0) beats.add(a.skills.shakeBeat); }
+  assert.equal(beats.size, 10); assert.equal(a.skills.shakeLeft, 0);
+});
+test('흔들흔들: 선 가까이 있는지는 빠르기와 상관없이 진짜 모양으로 잰다', () => {
+  const lifted = vy => {
+    const a = withCard('shake'), item = addItem(a.world, 1, 270, 305); item.touched = true; Matter.Body.setVelocity(item.body, { x: 0, y: vy }); Matter.Body.setPosition(item.body, item.body.position);
+    a.skills.shakeLeft = 1.5; stepShake(a, 1 / 60); return item.body.velocity.y < -2.9 && item.body.velocity.y !== vy;
+  };
+  assert.equal(lifted(0), true); assert.equal(lifted(-15), true);
 });

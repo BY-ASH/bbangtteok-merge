@@ -1,6 +1,6 @@
 // 자동으로 만든 파일(npm run sw). 게임 파일을 통째로 휴대폰에 저장해서 인터넷 없이도 열리게 해요.
 // 새 판이 올라오면 전부 다 받은 다음에 한꺼번에 바꿔요. 그래서 옛 파일과 새 파일이 섞이지 않아요.
-const MINE = 'bbangtteok-', VERSION = '724be7c398e5', CACHE = MINE + VERSION;
+const MINE = 'bbangtteok-', VERSION = '8c961c223dcb', CACHE = MINE + VERSION;
 const FILES = [
   './',
   './assets/bread.webp',

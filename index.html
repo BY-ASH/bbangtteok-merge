@@ -15,10 +15,11 @@
 <title>이게머지? 빵떡이지!</title>
 <script>
 // 파일 하나라도 못 받으면 두 번까지 저절로 다시 열고, 그래도 안 되면 알려 줘요.
-let started = false, failed = false;
-function loadFailed() {
+let started = false, failed = false, broken = false;
+function loadFailed(error) {
   if (started || failed) return;
   failed = true;
+  broken = Boolean(error); // 파일은 받았는데 다른 까닭으로 멈춘 것
   let tries = 2;
   try { tries = Number(sessionStorage.getItem('bt-tries')) || 0; sessionStorage.setItem('bt-tries', tries + 1); } catch {}
   if (tries < 2) { setTimeout(() => location.reload(), 800); return; }
@@ -26,7 +27,7 @@ function loadFailed() {
 }
 function tellFailed() {
   const loading = document.getElementById('loading');
-  loading.textContent = '인터넷이 잠깐 끊겼나 봐요. 누르면 다시 열어요';
+  loading.textContent = broken ? '게임을 여는 중에 문제가 생겼어요. 누르면 다시 열어요' : '인터넷이 잠깐 끊겼나 봐요. 누르면 다시 열어요';
   loading.onclick = () => location.reload();
 }
 function gameStarted() {

@@ -50,3 +50,13 @@ test('sw: 하나라도 못 받으면 저장을 시작하지 않고, 저장 공�
   const w = fakeWorker(); w.state.bad = 'src/game.js'; await assert.rejects(w.fire('install')); assert.equal([...w.stores.values()].every(m => m.size === 0), true);
   w.caches.open = async () => { throw new Error('고장'); }; assert.ok((await w.page()).ok);
 });
+test('못 연 까닭에 맞게 알려 준다: 파일을 못 받으면 인터넷, 다른 오류면 문제', () => {
+  const code = /<script>([\s\S]*?)<\/script>/.exec(read('index.html'))[1];
+  const say = fail => {
+    const loading = {}, on = {}, kept = new Map([['bt-tries', '2']]);
+    const box = { document: { getElementById: () => loading }, sessionStorage: { getItem: k => kept.get(k), setItem: (k, v) => kept.set(k, v) }, location: { reload() {} }, setTimeout() {}, addEventListener: (n, f) => { on[n] = f; } };
+    runInNewContext(code + ';this.loadFailed = loadFailed', box); fail(box, on); return loading.textContent;
+  };
+  assert.match(say(box => box.loadFailed()), /인터넷/);
+  const other = say((_, on) => on.error({ message: 'SyntaxError' })); assert.doesNotMatch(other, /인터넷/); assert.match(other, /다시 열어요/);
+});

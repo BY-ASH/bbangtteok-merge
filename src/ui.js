@@ -25,6 +25,8 @@ function make(tag, className, content) {
 }
 const html = (tag, className, markup) => { const el = make(tag, className); el.innerHTML = markup; return el; };
 
+const SURE_TIME = 6; // 한 번 더 누르기를 기다리는 시간(초). 남은 시간은 버튼 아래 막대로 보여요
+
 export function createUi(app) {
   const keys = {};
   let sayTimer = 0, bannerTimer = 0;
@@ -43,8 +45,9 @@ export function createUi(app) {
       if (!risky() || b.dataset.sure) { act(); return; }
       b.dataset.sure = '1';
       b.classList.add('sure');
-      b.replaceChildren(warning);
-      setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.classList.remove('sure'); b.replaceChildren(...[content].flat()); } }, 3000);
+      b.style.setProperty('--sure', SURE_TIME + 's');
+      b.replaceChildren(...[warning].flat().map(w => (typeof w === 'string' ? w : w())));
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.classList.remove('sure'); b.replaceChildren(...[content].flat()); } }, SURE_TIME * 1000);
     });
   }
   const soundButton = className => {
@@ -64,7 +67,7 @@ export function createUi(app) {
       const pictures = make('span', 'pictures', [thumb(theme, 6, 52, 48), thumb(theme, theme.id === 'tteok' ? 7 : 8, 84, 74, 'happy'), thumb(theme, 3, 48, 42)]);
       const record = make('span', 'record', best ? [`최고 ${best.toLocaleString()}`, make('br'), top ? `${top}단계 ${theme.items[top - 1].name}` : ''] : '첫 도전!');
       const risky = () => app.saved !== null;
-      return sureButton('version ' + theme.id, [pictures, make('b', '', theme.name + ' 버전'), record], '한 번 더 누르면 하던 판이 끝나요', risky, () => app.play(theme));
+      return sureButton('version ' + theme.id, [pictures, make('b', '', theme.name + ' 버전'), record], ['한 번 더 누르면 새로 시작해요', () => make('small', '', '하던 판은 사라져요')], risky, () => app.play(theme));
     });
     const resume = saved && button('primary', [thumb(saved.theme, Math.max(1, saved.topStage), 44, 40), make('span', '', [`하던 ${saved.theme.name} 판 이어 하기`, make('small', '', `점수 ${saved.score.toLocaleString()}`)])], app.resumeSaved);
     $('choices').replaceChildren(...[resume, make('div', 'versions', cards)].filter(Boolean));
@@ -103,7 +106,7 @@ export function createUi(app) {
         make('h2', '', '잠깐 멈췄어요'),
         button('primary', '계속하기', app.resume),
         make('div', 'row', [
-          sureButton('', '다시 하기', '한 번 더 누르면 끝나요', () => game.world.items.length > 0, app.restart),
+          sureButton('', '다시 하기', '한 번 더 누르면 새로 시작해요', () => game.world.items.length > 0, app.restart),
           button('', '처음으로', app.goTitle),
           soundButton('small'),
         ]),

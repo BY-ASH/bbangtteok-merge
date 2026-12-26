@@ -28,13 +28,13 @@ export async function loadSprites(themes) {
 
 // pop: [가로, 세로] 배율. 기울어진 것도 화면 기준으로 눌려요.
 export function drawItem(ctx, theme, stage, x, y, { angle = 0, scale = 1, pop = [1, 1], mood = 'normal' } = {}) {
-  const { rect: [sx, sy, sw, sh], face: [fx, fy, size] } = theme.items[stage - 1], k = theme.scale / ART.quality;
+  const { rect: [sx, sy, sw, sh], face: [fx, fy, size], scale: big } = theme.items[stage - 1], k = big / ART.quality;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale * pop[0], scale * pop[1]);
   ctx.rotate(angle);
   ctx.drawImage(images[theme.id], sx, sy, sw, sh, -sw * k / 2, -sh * k / 2, sw * k, sh * k);
-  drawFace(ctx, mood, fx * theme.scale, fy * theme.scale, size * theme.scale);
+  drawFace(ctx, mood, fx * big, fy * big, size * big);
   ctx.restore();
 }
 

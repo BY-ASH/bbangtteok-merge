@@ -3,6 +3,7 @@ export const config = {
   view: { w: 540, h: 960, maxH: 1200 },
   bowl: { left: 40, right: 500, floor: 855, line: 215 },
   itemScale: { tteok: 1.35, bread: 1.22 }, // 떡·빵 크기 배율. 키우면 그릇이 빨리 차서 어려워져요
+  itemTune: { tteok: {}, bread: { 4: 0.92, 6: 1.07 } }, // 단계마다 따로 더하는 배율. 크루아상은 조금 작게, 단팥빵은 조금 크게
   dropY: 156,
   gravity: 1.6,
   step: 1 / 60,
